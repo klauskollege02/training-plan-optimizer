@@ -23,6 +23,21 @@ public sealed record MuscleContribution
         MuscleId = muscleId;
         Value = value;
     }
+
+    public static MuscleContribution FromDouble(MuscleId muscleId, double value)
+    {
+        if (!double.IsFinite(value))
+            throw new ArgumentOutOfRangeException(nameof(value), "Contribution must be a finite number.");
+
+        try
+        {
+            return new MuscleContribution(muscleId, (decimal)value);
+        }
+        catch (OverflowException exception)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), "Contribution is outside the supported decimal range.", exception);
+        }
+    }
 }
 
 public sealed class ExerciseMapping

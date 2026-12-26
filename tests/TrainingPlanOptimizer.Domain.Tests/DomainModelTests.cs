@@ -1,4 +1,5 @@
 using TrainingPlanOptimizer.Domain;
+using Xunit;
 
 namespace TrainingPlanOptimizer.Domain.Tests;
 

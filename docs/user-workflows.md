@@ -1,0 +1,60 @@
+# Core user workflows
+
+This document specifies the MVP workflows for analyzing an existing strength-training plan. It deliberately excludes set, repetition, load, effort, fatigue, and recovery tracking.
+
+## 1. Create and maintain a plan
+
+1. The user opens the optimizer and creates their plan.
+2. The user gives the plan a recognizable name. The MVP supports the user's plan as a collection of named sessions; it does not generate a complete plan.
+3. The user can rename the plan and add, rename, reorder, or remove sessions.
+4. Removing a session removes its exercise selections from that plan. It does not delete the corresponding exercises from the shared exercise library.
+5. The user selects a session to inspect or edit it.
+
+## 2. Populate a session
+
+1. The user opens the exercise library from a selected session.
+2. The user searches or browses available exercises and can inspect each exercise's muscle-contribution mapping.
+3. The user adds an exercise to the session. The session shows the exercise name and its mapped muscle contributions.
+4. The user can remove an exercise from the session without deleting it from the library.
+5. The same exercise may be selected in different sessions, but only once in a given session. The MVP has no sets or volume field, so duplicate entries in one session would misleadingly inflate additive coverage.
+
+## 3. Analyze muscle coverage
+
+1. The user selects a session and requests or views its coverage analysis.
+2. Coverage is calculated for that session/day only: sum each selected exercise's contribution for each muscle and cap the result at 1.0, as defined in Decision 0002.
+3. The user sees the result on front and back muscular-body views, with an accessible textual status/value for each tracked muscle.
+4. The user can switch to another session and inspect that session independently. Contributions from separate sessions/days are not combined into a weekly or plan-wide score.
+5. Uncovered and partially covered muscles are visible as gaps for the recommendation workflow.
+
+## 4. Review complementary recommendations
+
+1. From a session's coverage view, the user opens recommendations for that session.
+2. Recommendations target muscles with remaining coverage gaps in that session.
+3. Each suggested exercise explains which uncovered or partially covered muscles it contributes to and the estimated contribution.
+4. The user can inspect a suggestion and choose to add it to the session; recommendations do not silently modify the plan.
+5. The user can re-run or revisit analysis after editing the session.
+
+Recommendation ranking and candidate-selection details are specified separately; this workflow does not prescribe a particular optimization algorithm.
+
+## Edge-case behavior
+
+| Situation | Expected MVP behavior |
+|---|---|
+| No plan exists | Show an empty state with a clear action to create a plan. Do not show a fabricated analysis. |
+| Plan exists but has no sessions | Show an empty state prompting the user to add a session. No session analysis is available. |
+| Session contains no exercises | Show zero coverage for every tracked muscle and identify all as uncovered. Offer the user a path to add exercises; recommendations may be shown only if a usable exercise library exists. |
+| Same exercise is added twice to one session | Prevent the duplicate selection and explain that the exercise is already in the session. This avoids accidental double-counting when no set/volume data exists. |
+| Same exercise is used in different sessions | Allow it. Each session is analyzed independently. |
+| Exercise has no muscle mappings | It may remain visible in the library and in a session, but contributes zero coverage and is marked as not yet mapped. Do not infer muscle contributions. |
+| A tracked muscle has no contributions in a session | Report 0.0 coverage / uncovered. It remains eligible as a recommendation gap. |
+| A muscle has partial contributions | Report the summed value below 1.0 and the remaining gap; cap values at 1.0. |
+| Exercise mapping changes | Recalculate affected session analyses from the current mapping; do not retain stale derived coverage. |
+| Session is removed | Remove its selections and analysis from the plan; preserve library exercise definitions. |
+
+## Interaction and data principles
+
+- The selected session is the analysis boundary in the MVP. There is no cross-session accumulation.
+- A zero-contribution mapping is not equivalent to a missing mapping: zero is an explicit value; missing means the exercise has not been mapped.
+- Empty and unmapped states must be distinguishable from loading or error states.
+- The optimizer explains estimates and gaps. It does not tell users how many sets or repetitions to perform or prescribe load, effort, or recovery.
+- Analysis and recommendations must not silently add, remove, or rewrite exercises.

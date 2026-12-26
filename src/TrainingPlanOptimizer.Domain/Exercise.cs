@@ -33,9 +33,9 @@ public sealed record MuscleContribution
         {
             return new MuscleContribution(muscleId, (decimal)value);
         }
-        catch (OverflowException exception)
+        catch (OverflowException)
         {
-            throw new ArgumentOutOfRangeException(nameof(value), "Contribution is outside the supported decimal range.", exception);
+            throw new ArgumentOutOfRangeException(nameof(value), value, "Contribution cannot be represented as a decimal value.");
         }
     }
 }

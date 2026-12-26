@@ -4,14 +4,51 @@
 
 The application is intended to run only inside the user's home network, on an existing self-managed k3s cluster. It is not intended to be a public hosted service or an internet-facing application.
 
-## Build and delivery flow
+## Build and image publication
 
-1. A CI pipeline checks out a source revision, runs the relevant quality checks, builds the application container image, and publishes it to a container registry.
-2. GitHub Container Registry (GHCR) is the preferred first registry, pending confirmation of package visibility and access. The image should carry an immutable commit-SHA tag; release tags may be added for human use.
-3. The k3s cluster pulls the selected image version and runs it within the home network.
-4. Initially, deployment version changes are explicit and controlled. A later task may add GitOps or image-watching automation if it can be operated safely.
+GitHub Actions uses `.github/workflows/container.yml`:
 
-Publishing a container image is not the same as publishing the application. Registry access governs image downloads; LAN routing and ingress govern access to the running service.
+1. Pull requests targeting `main` build the container image but do not publish it.
+2. Pushes to `main` build the image and publish it to GitHub Container Registry (GHCR).
+3. The workflow uses the repository-scoped `GITHUB_TOKEN` with `packages: write`; no personal access token or repository secret is required for publication.
+4. Images are tagged with the full source commit SHA. The image reference is:
+
+   `ghcr.io/klauskollege02/training-plan-optimizer:sha-<full-commit-sha>`
+
+   Replace the placeholder with the SHA from the successful Actions run/commit. This immutable tag identifies the exact source revision. The workflow currently targets `linux/amd64`.
+
+5. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
+
+The GitHub repository is public, but that does not require the container package or running application to be public. After the first successful publication, verify the package visibility in its GHCR package settings and keep it **Private**. Do not change package visibility to public. Package visibility is a registry setting, separate from repository visibility.
+
+## Sample application
+
+The initial ASP.NET Core sample lives in `src/TrainingPlanOptimizer.Web`. It exposes:
+
+- `/` — a small JSON response confirming the sample application is running.
+- `/health` — an HTTP health endpoint suitable for a container or Kubernetes probe.
+
+The container listens on port `8080`. It uses a multi-stage .NET 10 build and runs the published app as the non-root application user supplied by the official ASP.NET runtime image.
+
+For a local smoke test from the repository root:
+
+```sh
+docker build -f src/TrainingPlanOptimizer.Web/Dockerfile -t training-plan-optimizer:local .
+docker run --rm -p 127.0.0.1:8080:8080 training-plan-optimizer:local
+```
+
+Then check `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/health`. The loopback-only port binding is intentional; do not bind this sample to a public interface.
+
+## k3s image retrieval
+
+Once the package has been published and its private visibility verified:
+
+- Use the exact SHA-tagged image reference above in the Kubernetes Deployment manifest.
+- If the package is private, create a Kubernetes image pull secret in the application namespace using a read-only GitHub token with only the package read permission needed to pull the image. Reference it with `imagePullSecrets`.
+- Do not put the token in Git, a Dockerfile, image layers, or workflow logs.
+- Keep the workload and any Service/Ingress reachable only from the home LAN. Do not create public ingress or router port forwarding.
+
+The workflow only builds and publishes an image. It does not connect to the home network, deploy to k3s, create Kubernetes resources, or expose the application.
 
 ## Network and security constraints
 
@@ -24,7 +61,6 @@ Publishing a container image is not the same as publishing the application. Regi
 
 ## Not decided yet
 
-- Whether the GHCR package will be private or public (private is the safer starting assumption).
 - Ingress controller, LAN DNS/hostname, and TLS approach.
 - Persistent data storage and backup/restore strategy.
 - Image retention and release policy.

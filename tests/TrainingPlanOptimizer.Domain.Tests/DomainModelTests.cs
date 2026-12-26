@@ -43,6 +43,14 @@ public sealed class DomainModelTests
     }
 
     [Fact]
+    public void Double_factory_rejects_non_finite_values()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => MuscleContribution.FromDouble(new("lats"), double.NaN));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MuscleContribution.FromDouble(new("lats"), double.PositiveInfinity));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MuscleContribution.FromDouble(new("lats"), double.NegativeInfinity));
+    }
+
+    [Fact]
     public void Contribution_rejects_more_than_two_decimal_places()
     {
         Assert.Throws<ArgumentException>(

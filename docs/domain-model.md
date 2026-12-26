@@ -31,7 +31,7 @@ Values are independent per muscle and are not normalized across the muscles invo
 
 A muscle coverage value of `1.0` means that the user's defined training goal for that muscle for that day has been fully achieved. The target is independent for each muscle; it is not a share of a fixed total distributed across muscles.
 
-The exact method for combining contributions from multiple exercises, and how daily goals are represented, remain open design questions. Do not treat the values as measured physiological activation.
+For a given session/day, add an exercise's contributions for each muscle and cap the total at `1.0`. See [Decision 0002](decisions/0002-additive-muscle-coverage.md). Contributions from separate training days are not added together by this rule. These values are planning estimates, not measured physiological activation.
 
 ## Initial muscle taxonomy
 

@@ -12,7 +12,7 @@ public sealed class DomainModelTests
     [Fact]
     public void Session_rejects_duplicate_exercise_ids_case_insensitively()
     {
-        var first = ExerciseWith(new(new("upper-chest"), 0.5m));
+        var first = ExerciseWith(new MuscleContribution(new MuscleId("upper-chest"), 0.5m));
         var duplicate = new Exercise("BENCH-PRESS", "Another label",
             new ExerciseMapping(MappingSource.UserOverride, []));
 
@@ -24,7 +24,7 @@ public sealed class DomainModelTests
     public void Mapping_rejects_duplicate_muscles()
     {
         Assert.Throws<ArgumentException>(() => ExerciseWith(
-            new(new("lats"), 0.2m), new(new("lats"), 0.4m)));
+            new MuscleContribution(new MuscleId("lats"), 0.2m), new MuscleContribution(new MuscleId("lats"), 0.4m)));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class DomainModelTests
     [Fact]
     public void Explicit_zero_is_mapped_and_preserved()
     {
-        var exercise = ExerciseWith(new(new("lats"), 0m));
+        var exercise = ExerciseWith(new MuscleContribution(new MuscleId("lats"), 0m));
 
         Assert.True(exercise.IsMapped);
         Assert.Single(exercise.Mapping.Contributions);
@@ -98,7 +98,7 @@ public sealed class DomainModelTests
     public void Session_add_and_remove_return_new_session_without_mutating_original()
     {
         var session = new TrainingSession("day-a", "Day A");
-        var exercise = ExerciseWith(new(new("upper-chest"), 0.25m));
+        var exercise = ExerciseWith(new MuscleContribution(new MuscleId("upper-chest"), 0.25m));
 
         var updated = session.AddExercise(exercise);
         var removed = updated.RemoveExercise(exercise.Id);

@@ -25,6 +25,11 @@ Help strength and hypertrophy trainees understand which muscles their existing p
 - Performance progression, fatigue, or recovery modelling.
 - Nutrition, social features, wearable integrations, or an AI coach.
 - Automatically generating a complete training plan from scratch.
+- Operating the application as a public hosted service.
+
+## Deployment constraint
+
+The intended deployment is a self-managed k3s cluster on the user's home network. The running application must remain accessible only from that local network. CI may build and publish versioned container images to a registry (GHCR is the preferred initial option), which the cluster can pull; publishing an image does not make the application public. See [Deployment model](deployment.md) and [Decision 0005](decisions/0005-local-network-deployment.md).
 
 ## Product principle
 

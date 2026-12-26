@@ -2,6 +2,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["src/TrainingPlanOptimizer.Web/TrainingPlanOptimizer.Web.csproj", "src/TrainingPlanOptimizer.Web/"]
+COPY ["src/TrainingPlanOptimizer.Domain/TrainingPlanOptimizer.Domain.csproj", "src/TrainingPlanOptimizer.Domain/"]
 RUN dotnet restore "src/TrainingPlanOptimizer.Web/TrainingPlanOptimizer.Web.csproj"
 COPY . .
 WORKDIR /src/src/TrainingPlanOptimizer.Web

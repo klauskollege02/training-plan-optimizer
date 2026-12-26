@@ -4,14 +4,71 @@
 
 The application is intended to run only inside the user's home network, on an existing self-managed k3s cluster. It is not intended to be a public hosted service or an internet-facing application.
 
-## Build and delivery flow
+## Build and image publication
 
-1. A CI pipeline checks out a source revision, runs the relevant quality checks, builds the application container image, and publishes it to a container registry.
-2. GitHub Container Registry (GHCR) is the preferred first registry, pending confirmation of package visibility and access. The image should carry an immutable commit-SHA tag; release tags may be added for human use.
-3. The k3s cluster pulls the selected image version and runs it within the home network.
-4. Initially, deployment version changes are explicit and controlled. A later task may add GitOps or image-watching automation if it can be operated safely.
+GitHub Actions uses `.github/workflows/container.yml`:
 
-Publishing a container image is not the same as publishing the application. Registry access governs image downloads; LAN routing and ingress govern access to the running service.
+1. Pull requests targeting `main` build the container image but do not publish it.
+2. Pushes to `main` build the image and publish it to GitHub Container Registry (GHCR).
+3. Pushing a valid SemVer Git tag in the form `vMAJOR.MINOR.PATCH` (for example, `v1.2.3`) also builds and publishes the image. Create release tags from the commit you intend to release, normally a commit already on `main`.
+4. The workflow uses the repository-scoped `GITHUB_TOKEN` with `packages: write`; no personal access token or repository secret is required for publication.
+5. Every published image receives a full source commit SHA tag. The image reference is:
+
+   `ghcr.io/klauskollege02/training-plan-optimizer:sha-<full-commit-sha>`
+
+   Replace the placeholder with the SHA from the successful Actions run/commit. This tag identifies the exact source revision.
+6. A SemVer tag such as `v1.2.3` publishes these version tags:
+
+   - `v1.2.3` — exact release tag.
+   - `1.2.3` — exact version without the prefix.
+   - `1.2` — latest patch release in that minor line.
+   - `1` — latest release in that major line.
+
+   The major/minor aliases move as newer compatible releases are published. Use the exact `1.2.3` tag for deployments and rollbacks; avoid floating aliases in k3s manifests.
+7. The workflow currently targets `linux/amd64`.
+8. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
+
+To publish a release after merging the changes to `main`:
+
+```sh
+git checkout main
+git pull --ff-only
+git tag -a v1.2.3 -m "Release v1.2.3"
+git push origin v1.2.3
+```
+
+Replace `1.2.3` with the intended version. Follow SemVer: increment PATCH for backwards-compatible fixes, MINOR for backwards-compatible functionality, and MAJOR for incompatible changes. Do not move or reuse an existing release tag.
+
+The GitHub repository is public, but that does not require the container package or running application to be public. Verify the package visibility in its GHCR package settings and keep it **Private**. Do not change package visibility to public. Package visibility is a registry setting, separate from repository visibility.
+
+## Sample application
+
+The initial ASP.NET Core sample lives in `src/TrainingPlanOptimizer.Web`. It exposes:
+
+- `/` — a small JSON response confirming the sample application is running.
+- `/health` — an HTTP health endpoint suitable for a container or Kubernetes probe.
+
+The container listens on port `8080`. It uses a multi-stage .NET 10 build and runs the published app as the non-root application user supplied by the official ASP.NET runtime image.
+
+For a local smoke test from the repository root:
+
+```sh
+docker build -f src/TrainingPlanOptimizer.Web/Dockerfile -t training-plan-optimizer:local .
+docker run --rm -p 127.0.0.1:8080:8080 training-plan-optimizer:local
+```
+
+Then check `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/health`. The loopback-only port binding is intentional; do not bind this sample to a public interface.
+
+## k3s image retrieval
+
+Once the package has been published and its private visibility verified:
+
+- Use an exact version tag (for example, `ghcr.io/klauskollege02/training-plan-optimizer:1.2.3`) in the Kubernetes Deployment manifest. The SHA tag for the same build is also available for strict source-revision pinning.
+- If the package is private, create a Kubernetes image pull secret in the application namespace using a read-only GitHub token with only the package read permission needed to pull the image. Reference it with `imagePullSecrets`.
+- Do not put the token in Git, a Dockerfile, image layers, or workflow logs.
+- Keep the workload and any Service/Ingress reachable only from the home LAN. Do not create public ingress or router port forwarding.
+
+The workflow only builds and publishes an image. It does not connect to the home network, deploy to k3s, create Kubernetes resources, or expose the application.
 
 ## Network and security constraints
 
@@ -24,7 +81,6 @@ Publishing a container image is not the same as publishing the application. Regi
 
 ## Not decided yet
 
-- Whether the GHCR package will be private or public (private is the safer starting assumption).
 - Ingress controller, LAN DNS/hostname, and TLS approach.
 - Persistent data storage and backup/restore strategy.
 - Image retention and release policy.

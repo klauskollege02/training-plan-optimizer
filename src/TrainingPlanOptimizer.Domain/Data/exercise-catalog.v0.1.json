@@ -1,0 +1,81 @@
+{
+  "datasetVersion": "0.1.0",
+  "notice": "All contribution values are provisional planning estimates, not measured activation or prescriptions. They require named curator review before release as reviewed defaults.",
+  "exercises": [
+    {
+      "id": "barbell-bench-press-flat",
+      "name": "Barbell bench press",
+      "movementVariant": "Flat bench, standard grip, barbell",
+      "rationale": "Horizontal pressing emphasizes the chest while the elbow extensors and anterior shoulder assist the press. Relative estimates are intentionally conservative and provisional.",
+      "provenance": "Provisional qualitative curator synthesis of standard exercise mechanics; no single EMG or activation study is treated as a conversion to goal coverage.",
+      "reviewer": "Project maintainers (provisional; named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        { "muscleId": "upper-chest", "value": 0.35 },
+        { "muscleId": "lower-chest", "value": 0.45 },
+        { "muscleId": "triceps", "value": 0.20 },
+        { "muscleId": "front-deltoids", "value": 0.20 }
+      ]
+    },
+    {
+      "id": "dumbbell-incline-press-30",
+      "name": "Incline dumbbell press",
+      "movementVariant": "Dumbbells, bench set to approximately 30 degrees",
+      "rationale": "The inclined pressing angle shifts emphasis toward the clavicular chest region; triceps and anterior deltoids assist. Individual setup and range of motion change the emphasis.",
+      "provenance": "Provisional qualitative curator synthesis of standard exercise mechanics; no single EMG or activation study is treated as a conversion to goal coverage.",
+      "reviewer": "Project maintainers (provisional; named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        { "muscleId": "upper-chest", "value": 0.45 },
+        { "muscleId": "lower-chest", "value": 0.15 },
+        { "muscleId": "triceps", "value": 0.15 },
+        { "muscleId": "front-deltoids", "value": 0.25 }
+      ]
+    },
+    {
+      "id": "lat-pulldown-wide-pronated",
+      "name": "Lat pulldown",
+      "movementVariant": "Cable, wide-to-moderate pronated grip, pull to upper chest",
+      "rationale": "Shoulder adduction and extension make the lats a primary intended target; elbow flexors and scapular retractors contribute as synergists.",
+      "provenance": "Provisional qualitative curator synthesis of standard exercise mechanics; no single EMG or activation study is treated as a conversion to goal coverage.",
+      "reviewer": "Project maintainers (provisional; named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        { "muscleId": "lats", "value": 0.45 },
+        { "muscleId": "biceps", "value": 0.20 },
+        { "muscleId": "upper-back", "value": 0.15 },
+        { "muscleId": "forearms", "value": 0.10 }
+      ]
+    },
+    {
+      "id": "chest-supported-row-neutral",
+      "name": "Chest-supported row",
+      "movementVariant": "Incline bench support, neutral-grip dumbbells",
+      "rationale": "Horizontal pulling trains scapular retractors and shoulder extensors, with elbow flexors assisting; chest support reduces the need to stabilize the torso.",
+      "provenance": "Provisional qualitative curator synthesis of standard exercise mechanics; no single EMG or activation study is treated as a conversion to goal coverage.",
+      "reviewer": "Project maintainers (provisional; named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        { "muscleId": "upper-back", "value": 0.40 },
+        { "muscleId": "lats", "value": 0.25 },
+        { "muscleId": "rear-deltoids", "value": 0.20 },
+        { "muscleId": "biceps", "value": 0.15 }
+      ]
+    },
+    {
+      "id": "goblet-squat-unmapped",
+      "name": "Goblet squat",
+      "movementVariant": "Dumbbell or kettlebell held at the chest; depth and stance user-selected",
+      "rationale": "Included as a searchable starter movement, but no shared contribution estimate is supplied until stance, depth, and review criteria are agreed.",
+      "provenance": "Catalog identity only; deliberately unmapped rather than inferring values from a movement name.",
+      "reviewer": "Project maintainers",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "unmapped",
+      "contributions": []
+    }
+  ]
+}

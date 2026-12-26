@@ -10,16 +10,36 @@ GitHub Actions uses `.github/workflows/container.yml`:
 
 1. Pull requests targeting `main` build the container image but do not publish it.
 2. Pushes to `main` build the image and publish it to GitHub Container Registry (GHCR).
-3. The workflow uses the repository-scoped `GITHUB_TOKEN` with `packages: write`; no personal access token or repository secret is required for publication.
-4. Images are tagged with the full source commit SHA. The image reference is:
+3. Pushing a valid SemVer Git tag in the form `vMAJOR.MINOR.PATCH` (for example, `v1.2.3`) also builds and publishes the image. Create release tags from the commit you intend to release, normally a commit already on `main`.
+4. The workflow uses the repository-scoped `GITHUB_TOKEN` with `packages: write`; no personal access token or repository secret is required for publication.
+5. Every published image receives a full source commit SHA tag. The image reference is:
 
    `ghcr.io/klauskollege02/training-plan-optimizer:sha-<full-commit-sha>`
 
-   Replace the placeholder with the SHA from the successful Actions run/commit. This immutable tag identifies the exact source revision. The workflow currently targets `linux/amd64`.
+   Replace the placeholder with the SHA from the successful Actions run/commit. This tag identifies the exact source revision.
+6. A SemVer tag such as `v1.2.3` publishes these version tags:
 
-5. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
+   - `v1.2.3` — exact release tag.
+   - `1.2.3` — exact version without the prefix.
+   - `1.2` — latest patch release in that minor line.
+   - `1` — latest release in that major line.
 
-The GitHub repository is public, but that does not require the container package or running application to be public. After the first successful publication, verify the package visibility in its GHCR package settings and keep it **Private**. Do not change package visibility to public. Package visibility is a registry setting, separate from repository visibility.
+   The major/minor aliases move as newer compatible releases are published. Use the exact `1.2.3` tag for deployments and rollbacks; avoid floating aliases in k3s manifests.
+7. The workflow currently targets `linux/amd64`.
+8. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
+
+To publish a release after merging the changes to `main`:
+
+```sh
+git checkout main
+git pull --ff-only
+git tag -a v1.2.3 -m "Release v1.2.3"
+git push origin v1.2.3
+```
+
+Replace `1.2.3` with the intended version. Follow SemVer: increment PATCH for backwards-compatible fixes, MINOR for backwards-compatible functionality, and MAJOR for incompatible changes. Do not move or reuse an existing release tag.
+
+The GitHub repository is public, but that does not require the container package or running application to be public. Verify the package visibility in its GHCR package settings and keep it **Private**. Do not change package visibility to public. Package visibility is a registry setting, separate from repository visibility.
 
 ## Sample application
 
@@ -43,7 +63,7 @@ Then check `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/health`. The loop
 
 Once the package has been published and its private visibility verified:
 
-- Use the exact SHA-tagged image reference above in the Kubernetes Deployment manifest.
+- Use an exact version tag (for example, `ghcr.io/klauskollege02/training-plan-optimizer:1.2.3`) in the Kubernetes Deployment manifest. The SHA tag for the same build is also available for strict source-revision pinning.
 - If the package is private, create a Kubernetes image pull secret in the application namespace using a read-only GitHub token with only the package read permission needed to pull the image. Reference it with `imagePullSecrets`.
 - Do not put the token in Git, a Dockerfile, image layers, or workflow logs.
 - Keep the workload and any Service/Ingress reachable only from the home LAN. Do not create public ingress or router port forwarding.

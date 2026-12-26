@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0",
+  "muscles": [
+    { "id": "upper-chest", "name": "Upper chest", "group": "Chest" },
+    { "id": "lower-chest", "name": "Lower chest", "group": "Chest" },
+    { "id": "lats", "name": "Lats", "group": "Back" },
+    { "id": "upper-back", "name": "Upper back", "group": "Back" },
+    { "id": "spinal-erectors", "name": "Spinal erectors", "group": "Back" },
+    { "id": "front-deltoids", "name": "Front deltoids", "group": "Shoulders" },
+    { "id": "side-deltoids", "name": "Side deltoids", "group": "Shoulders" },
+    { "id": "rear-deltoids", "name": "Rear deltoids", "group": "Shoulders" },
+    { "id": "biceps", "name": "Biceps", "group": "Arms" },
+    { "id": "triceps", "name": "Triceps", "group": "Arms" },
+    { "id": "forearms", "name": "Forearms", "group": "Arms" },
+    { "id": "abs", "name": "Abs", "group": "Core" },
+    { "id": "obliques", "name": "Obliques", "group": "Core" },
+    { "id": "quadriceps", "name": "Quadriceps", "group": "Legs" },
+    { "id": "hamstrings", "name": "Hamstrings", "group": "Legs" },
+    { "id": "glutes", "name": "Glutes", "group": "Legs" },
+    { "id": "adductors", "name": "Adductors", "group": "Legs" },
+    { "id": "abductors", "name": "Abductors", "group": "Legs" },
+    { "id": "calves", "name": "Calves", "group": "Legs" }
+  ]
+}

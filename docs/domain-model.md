@@ -53,3 +53,9 @@ Only split a muscle group when the distinction can change exercise recommendatio
 ## Explicitly out of scope
 
 The model does not track sets, repetitions, weights, or effort intensity. Those are up to the person training.
+
+## Per-session coverage calculation
+
+`CoverageCalculator.Calculate(session)` returns one immutable snapshot for the supplied session. It emits one result per muscle in the active taxonomy, in taxonomy order, including muscles with no contributions. For each muscle it sums the selected exercises' independent contribution values and caps the total at 1.00. The remaining gap is `1.00 - coverage`; status is `Uncovered` at zero, `Partial` between zero and one, and `Covered` at one.
+
+Exercises with an empty mapping contribute zero and are listed separately by exercise ID in `UnmappedExerciseIds`. An explicit zero-valued contribution remains a mapped entry and is not reported as unmapped. Each call analyzes only its supplied session; callers must request another result for another session. Results are derived and are not persisted or used to mutate the session.

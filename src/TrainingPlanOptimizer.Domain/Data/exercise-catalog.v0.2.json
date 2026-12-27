@@ -357,7 +357,7 @@
       "id": "kneeling-cable-crunch",
       "name": "Kneeling cable crunch",
       "movementVariant": "High cable, kneeling position, flex trunk without pulling primarily with arms",
-      "rationale": "Loaded trunk flexion emphasizes the rectus abdominis; bracing and technique determine how much movement occurs at the trunk.",
+      "rationale": "Loaded trunk flexion emphasizes the rectus abdominis; obliques assist with trunk control and resist unwanted rotation. Technique determines how much movement occurs at the trunk.",
       "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
       "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
       "revisionDate": "2026-12-27",
@@ -366,6 +366,10 @@
         {
           "muscleId": "abs",
           "value": 0.45
+        },
+        {
+          "muscleId": "obliques",
+          "value": 0.05
         }
       ]
     },

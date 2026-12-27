@@ -378,7 +378,7 @@ public sealed class BrowserWorkflowTests
         // A dismissed confirmation must not issue a restore request.
         await key.FillAsync("correct-key");
         await page.GetByRole(AriaRole.Button, new() { Name = "Restore selected backup" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Restore cancelled");
+        await Assertions.Expect(page.Locator("#backupStatus")).ToContainTextAsync("Restore cancelled");
         Assert.Equal(0, restoreRequests);
         Assert.Equal("", await key.InputValueAsync());
 
@@ -405,7 +405,7 @@ public sealed class BrowserWorkflowTests
         });
         await key.FillAsync("correct-key");
         await page.GetByRole(AriaRole.Button, new() { Name = "Restore selected backup" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Backup restored successfully");
+        await Assertions.Expect(page.Locator("#backupStatus")).ToContainTextAsync("Backup restored successfully");
         Assert.Equal(2, restoreRequests);
         Assert.Equal("Bearer correct-key", lastRestoreAuthorization);
         Assert.Contains("schemaVersion", lastRestoreBody);

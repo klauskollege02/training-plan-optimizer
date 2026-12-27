@@ -78,6 +78,77 @@ public sealed class ApplicationApiTests
     }
 
     [Fact]
+    public async Task Workspace_initialization_is_idempotent_under_concurrent_first_visits()
+    {
+        var dataDirectory = Path.Combine(Path.GetTempPath(), "training-plan-api-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataDirectory);
+        try
+        {
+            using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+                builder.ConfigureAppConfiguration((_, configuration) =>
+                    configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["DataDirectory"] = dataDirectory })));
+            using var client = factory.CreateClient();
+
+            var visits = await Task.WhenAll(Enumerable.Range(0, 12)
+                .Select(_ => client.GetFromJsonAsync<JsonElement>("/api/workspace")));
+            var workspaceIds = visits.Select(item => item!.GetProperty("id").GetString()).Distinct().ToArray();
+            Assert.Single(workspaceIds);
+
+            var plans = await client.GetFromJsonAsync<JsonElement[]>("/api/plans");
+            var plan = Assert.Single(plans!);
+            Assert.Equal("My training plan", plan.GetProperty("name").GetString());
+            var session = Assert.Single(plan.GetProperty("sessions").EnumerateArray());
+            Assert.Equal("Session 1", session.GetProperty("name").GetString());
+            Assert.Empty(session.GetProperty("exercises").EnumerateArray());
+
+            var reload = await client.GetFromJsonAsync<JsonElement>("/api/workspace");
+            Assert.Equal(workspaceIds[0], reload!.GetProperty("id").GetString());
+            Assert.Single(await client.GetFromJsonAsync<JsonElement[]>("/api/plans") ?? []);
+        }
+        finally
+        {
+            if (Directory.Exists(dataDirectory)) Directory.Delete(dataDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Workspace_initialization_preserves_and_returns_existing_user_data()
+    {
+        var dataDirectory = Path.Combine(Path.GetTempPath(), "training-plan-api-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataDirectory);
+        try
+        {
+            using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+                builder.ConfigureAppConfiguration((_, configuration) =>
+                    configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["DataDirectory"] = dataDirectory })));
+            using var client = factory.CreateClient();
+
+            var created = await client.PostAsJsonAsync("/api/plans", new { name = "My existing plan" });
+            created.EnsureSuccessStatusCode();
+            using var createdJson = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
+            var planId = createdJson.RootElement.GetProperty("id").GetString()!;
+            var sessionResponse = await client.PostAsJsonAsync($"/api/plans/{planId}/sessions", new { name = "Existing upper day" });
+            sessionResponse.EnsureSuccessStatusCode();
+            using var sessionJson = JsonDocument.Parse(await sessionResponse.Content.ReadAsStringAsync());
+            var sessionId = sessionJson.RootElement.GetProperty("id").GetString()!;
+            var secondPlan = await client.PostAsJsonAsync("/api/plans", new { name = "Another legacy plan" });
+            secondPlan.EnsureSuccessStatusCode();
+
+            var workspace = await client.GetFromJsonAsync<JsonElement>("/api/workspace");
+            Assert.Equal(planId, workspace.GetProperty("id").GetString());
+            Assert.Equal("My existing plan", workspace.GetProperty("name").GetString());
+            Assert.Equal(sessionId, workspace.GetProperty("sessions")[0].GetProperty("id").GetString());
+            var plans = await client.GetFromJsonAsync<JsonElement[]>("/api/plans");
+            Assert.Equal(2, plans!.Length);
+            Assert.Equal("Another legacy plan", plans[1].GetProperty("name").GetString());
+        }
+        finally
+        {
+            if (Directory.Exists(dataDirectory)) Directory.Delete(dataDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Home_page_serves_the_interactive_plan_editor()
     {
         using var factory = new WebApplicationFactory<Program>();

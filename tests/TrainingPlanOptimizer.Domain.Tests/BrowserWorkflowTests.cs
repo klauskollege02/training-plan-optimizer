@@ -16,6 +16,21 @@ public sealed class BrowserWorkflowTests
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
         var page = await browser.NewPageAsync();
+        // Keep the unmapped fallback state deterministic while the starter catalog is fully mapped.
+        await page.RouteAsync("**/api/catalog", async route =>
+        {
+            var response = await route.FetchAsync();
+            var catalog = JsonNode.Parse(await response.TextAsync())!.AsObject();
+            catalog["exercises"]!.AsArray().Add(JsonNode.Parse("""
+                {"id":"unmapped-test-exercise","name":"Unmapped test exercise","movementVariant":"Test movement","rationale":"Synthetic UI fixture","provenance":"Browser test only","reviewer":"Test","revisionDate":"2026-12-27","reviewStatus":"provisional","mapping":{"source":"None","revision":"none","isMapped":false,"contributions":[]}}
+                """));
+            await route.FulfillAsync(new RouteFulfillOptions
+            {
+                Status = response.Status,
+                ContentType = "application/json",
+                Body = catalog.ToJsonString()
+            });
+        });
         var workspaceAttempts = 0;
         await page.RouteAsync("**/api/workspace", async route =>
         {

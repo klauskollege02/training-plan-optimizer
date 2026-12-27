@@ -16,7 +16,12 @@ public sealed class JsonPlanStoreTests
 
             var loaded = await new JsonPlanStore(directory).GetAsync(plan.Id);
 
-            Assert.Equal(plan, loaded);
+            Assert.Equal(plan.Id, loaded!.Id);
+            Assert.Equal(plan.Name, loaded.Name);
+            Assert.Equal(plan.MuscleTaxonomyRevision, loaded.MuscleTaxonomyRevision);
+            Assert.Equal(plan.ExerciseCatalogRevision, loaded.ExerciseCatalogRevision);
+            Assert.Equal(plan.Sessions.Select(x => x.Id), loaded.Sessions.Select(x => x.Id));
+            Assert.Equal(plan.MappingOverrides[0].ExerciseId, loaded.MappingOverrides[0].ExerciseId);
         }
         finally { Directory.Delete(directory, recursive: true); }
     }

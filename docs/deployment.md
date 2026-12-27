@@ -48,55 +48,7 @@ GitHub Actions uses `.github/workflows/container.yml`:
       imageRepositoryRef:
         name: training-plan-optimizer
       filterTags:
-        pattern: '^0\\.1\\.0-dev\\.(?P<run>[0-9]+)9. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
-
-To publish a release after merging changes to `main`:
-
-```sh
-git checkout main
-git pull --ff-only
-git tag -a v1.2.3 -m "Release v1.2.3"
-git push origin v1.2.3
-```
-
-Replace `1.2.3` with the intended version. Follow SemVer: increment PATCH for backwards-compatible fixes, MINOR for backwards-compatible functionality, and MAJOR for incompatible changes. The project starts at `0.1.0`; while the major version is zero, the public API is considered unstable. Do not move or reuse an existing release tag.
-
-The GitHub repository is public, but that does not require the container package or running application to be public. The GHCR package is intended to remain **Private**. Package visibility is a registry setting, separate from repository visibility.
-
-## Sample application
-
-The initial ASP.NET Core sample lives in `src/TrainingPlanOptimizer.Web`. It exposes:
-
-- `/` — a one-line plain-text response containing the application name and embedded informational version (for example, `Training Plan Optimizer v1.2.3`).
-- `/health` — an HTTP health endpoint suitable for a container or Kubernetes probe.
-
-The version is set at container build time from the Git tag for releases, or from a development SemVer plus the source commit for builds from `main`. The project file supplies `0.1.0` as the local-build fallback. The SDK's informational version also includes source revision metadata when available.
-
-The container listens on port `8080`. It uses a multi-stage .NET 10 build and runs the published app as the non-root application user supplied by the official ASP.NET runtime image.
-
-For a local smoke test from the repository root:
-
-```sh
-docker build -f src/TrainingPlanOptimizer.Web/Dockerfile -t training-plan-optimizer:local .
-docker run --rm -p 127.0.0.1:8080:8080 training-plan-optimizer:local
-```
-
-Then check `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/health`.
-
-## Container image retrieval
-
-The existing runtime environment retrieves the published image from GHCR. The package is private, so the runtime uses an image-pull credential with read access to the package. Credentials are maintained outside the repository.
-
-The workflow builds and publishes images; rollout is handled by the existing deployment setup.
-
-## Not decided yet
-
-- Persistent data storage and backup/restore strategy.
-- Image retention and release policy.
-- Details of the existing ingress, DNS, TLS, and image-update setup.
-
-See [Decision 0005](decisions/0005-local-network-deployment.md) for the original deployment decision and rationale; update that record if the deployment architecture decision changes.
-
+        pattern: '^0\.1\.0-dev\.(?P<run>[0-9]+)$'
         extract: '$run'
       policy:
         numerical:

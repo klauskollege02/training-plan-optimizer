@@ -101,6 +101,25 @@ public sealed class JsonPlanStore : IPlanStore
         finally { _gate.Release(); }
     }
 
+    public async Task<StoredPlan> GetOrCreateFirstPlanAsync(StoredPlan initialPlan, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(initialPlan);
+        Validate(initialPlan);
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            var document = await ReadDocumentAsync(cancellationToken);
+            if (document.Plans.Count > 0) return document.Plans[0];
+
+            // Keep the empty-store check and initial write under the same gate so
+            // simultaneous first visits in this application instance share one workspace.
+            document.Plans.Add(initialPlan);
+            await WriteDocumentAsync(document, cancellationToken);
+            return initialPlan;
+        }
+        finally { _gate.Release(); }
+    }
+
     public async Task<StoredPlan?> GetAsync(string id, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);

@@ -44,11 +44,17 @@ app.MapHealthChecks("/health");
 
 var api = app.MapGroup("/api");
 
-api.MapGet("/backup", async (IPlanStore store, CancellationToken token) =>
-    Results.File(await store.ExportAsync(token), "application/json", "training-plan-backup.json"));
-
-api.MapPut("/backup", async (HttpRequest request, IPlanStore store, CancellationToken token) =>
+api.MapGet("/backup", async (HttpRequest request, IConfiguration configuration,
+    IPlanStore store, CancellationToken token) =>
 {
+    if (!IsAuthorizedBackupRequest(request, configuration)) return Results.Unauthorized();
+    return Results.File(await store.ExportAsync(token), "application/json", "training-plan-backup.json");
+});
+
+api.MapPut("/backup", async (HttpRequest request, IConfiguration configuration,
+    IPlanStore store, CancellationToken token) =>
+{
+    if (!IsAuthorizedBackupRequest(request, configuration)) return Results.Unauthorized();
     try
     {
         await store.RestoreAsync(request.Body, token);
@@ -252,6 +258,20 @@ api.MapGet("/plans/{planId}/sessions/{sessionId}/recommendations", async (
 });
 
 app.Run();
+
+static bool IsAuthorizedBackupRequest(HttpRequest request, IConfiguration configuration)
+{
+    var expected = configuration["BackupKey"];
+    var authorization = request.Headers.Authorization.ToString();
+    if (string.IsNullOrWhiteSpace(expected) ||
+        !authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        return false;
+
+    var expectedBytes = System.Text.Encoding.UTF8.GetBytes(expected);
+    var suppliedBytes = System.Text.Encoding.UTF8.GetBytes(authorization["Bearer ".Length..]);
+    return expectedBytes.Length == suppliedBytes.Length &&
+        System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(expectedBytes, suppliedBytes);
+}
 
 static object Problem(string detail) => new { title = "Invalid request", detail };
 static object ToPlanDto(StoredPlan plan) => new

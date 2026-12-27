@@ -105,6 +105,7 @@
       return;
     }
     if (!window.confirm("Restore this backup? This permanently replaces ALL plans currently stored in this application. Make sure you have a separate copy of the current data.")) {
+      keyInput.value = "";
       announce("Restore cancelled. Your current plans were not changed.");
       return;
     }

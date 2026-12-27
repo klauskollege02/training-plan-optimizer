@@ -48,15 +48,18 @@ public sealed class BrowserWorkflowTests
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Couldn’t open your workspace" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Try again" })).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Try again" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "My training plan" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Session 1" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Add session" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Session 1" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByText("No exercises selected. Add one from the library to see coverage.")).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" })).ToHaveCountAsync(0);
         await page.UnrouteAsync("**/api/workspace");
 
         // A reload resumes the same workspace rather than creating a second starter plan.
         await page.ReloadAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "My training plan" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Session 1" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Add session" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
         await using (var plansResponse = await page.APIRequest.GetAsync(baseUrl + "/api/plans"))
         using (var plansJson = System.Text.Json.JsonDocument.Parse(await plansResponse.TextAsync()))
         {
@@ -144,7 +147,7 @@ public sealed class BrowserWorkflowTests
         {
             Status = 200,
             ContentType = "application/json",
-            Body = """[{"id":"legacy-plan","name":"Existing strength plan","sessions":[{"id":"legacy-session","name":"Upper A","exercises":[]}]}]"""
+            Body = """[{"id":"legacy-plan","name":"Existing strength plan","sessions":[{"id":"legacy-session","name":"Upper A","exercises":[]}]},{"id":"legacy-second","name":"Legacy second plan","sessions":[{"id":"legacy-second-session","name":"Lower B","exercises":[]}]}]"""
         }));
         await page.RouteAsync("**/api/plans/legacy-plan/sessions/legacy-session/coverage", route => route.FulfillAsync(new RouteFulfillOptions
         {
@@ -160,10 +163,64 @@ public sealed class BrowserWorkflowTests
         }));
 
         await page.GotoAsync(baseUrl);
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Existing strength plan" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Upper A" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Upper A" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Start with a plan" })).ToHaveCountAsync(0);
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Rename plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Delete plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByText("Legacy second plan")).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task Sessions_are_the_primary_navigation_and_can_be_switched_without_plan_management()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("APP_BASE_URL")
+            ?? throw new InvalidOperationException("APP_BASE_URL must point to the isolated test application.");
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        var page = await browser.NewPageAsync();
+
+        await page.RouteAsync("**/api/workspace", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200,
+            ContentType = "application/json",
+            Body = """{"id":"single-plan","name":"My training plan","sessions":[{"id":"session-one","name":"Session 1","exercises":[]},{"id":"session-two","name":"Lower A","exercises":[]}]}"""
+        }));
+        await page.RouteAsync("**/api/catalog", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200,
+            ContentType = "application/json",
+            Body = """{"exercises":[]}"""
+        }));
+        await page.RouteAsync("**/api/plans/single-plan/sessions/*/coverage", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200,
+            ContentType = "application/json",
+            Body = """{"sessionId":"session-one","sessionName":"Session 1","muscles":[],"unmappedExerciseIds":[]}"""
+        }));
+        await page.RouteAsync("**/api/plans/single-plan/sessions/*/recommendations", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200,
+            ContentType = "application/json",
+            Body = """{"sessionId":"session-one","sessionName":"Session 1","recommendations":[]}"""
+        }));
+
+        await page.GotoAsync(baseUrl);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Session 1" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Lower A" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Lower A" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Lower A" })).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Session 1" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Session 1" })).ToBeVisibleAsync();
+
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Rename plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Delete plan" })).ToHaveCountAsync(0);
     }
 
     [Fact]

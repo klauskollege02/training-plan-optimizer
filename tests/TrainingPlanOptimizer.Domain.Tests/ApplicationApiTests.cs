@@ -158,6 +158,11 @@ public sealed class ApplicationApiTests
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("Training Plan Optimizer", html);
+        Assert.Contains("aria-label=\"Training sessions\"", html);
+        Assert.DoesNotContain("Your plans", html);
+        Assert.DoesNotContain("newPlan", html);
+        Assert.DoesNotContain("renamePlan", html);
+        Assert.DoesNotContain("deletePlan", html);
         Assert.Contains("Muscle coverage", html);
         Assert.Contains("Complementary exercises", html);
         Assert.Contains("data-muscle", html);

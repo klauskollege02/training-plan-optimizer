@@ -62,12 +62,12 @@ api.MapGet("/catalog/{exerciseId}", (string exerciseId, ExerciseCatalog catalog)
 api.MapGet("/plans", async (IPlanStore store, CancellationToken token) =>
     Results.Ok((await store.ListAsync(token)).Select(ToPlanDto)));
 
-api.MapPost("/plans", async (CreatePlanRequest request, IPlanStore store, CancellationToken token) =>
+api.MapPost("/plans", async (CreatePlanRequest request, IPlanStore store, ExerciseCatalog catalog, CancellationToken token) =>
 {
     if (string.IsNullOrWhiteSpace(request.Name))
         return Results.BadRequest(Problem("A plan name is required."));
     var plan = new StoredPlan(Guid.NewGuid().ToString("N"), request.Name.Trim(),
-        MuscleCatalog.Version, ExerciseCatalog.Load().DatasetVersion, [], []);
+        MuscleCatalog.Version, catalog.DatasetVersion, [], []);
     await store.SaveAsync(plan, token);
     return Results.Created($"/api/plans/{plan.Id}", ToPlanDto(plan));
 });
@@ -279,3 +279,5 @@ public sealed record CreatePlanRequest(string Name);
 public sealed record CreateSessionRequest(string Name);
 public sealed record RenameRequest(string Name);
 public sealed record SessionOrderRequest(string[] SessionIds);
+
+public partial class Program { }

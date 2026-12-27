@@ -231,7 +231,7 @@ public sealed class BrowserWorkflowTests
             Buffer = System.Text.Encoding.UTF8.GetBytes("{\"invalid\":true}")
         });
         await key.FillAsync("correct-key");
-        page.Dialog += (_, dialog) => _ = dialog.AcceptAsync();
+        page.Dialog += async (_, dialog) => await dialog.AcceptAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Restore selected backup" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("Backup rejected: unsupported schema version");
         Assert.Equal("", await key.InputValueAsync());

@@ -4,9 +4,9 @@ This document specifies the MVP workflows for analyzing an existing strength-tra
 
 ## 1. Create and maintain a plan
 
-1. The user opens the optimizer and creates their plan.
-2. The user gives the plan a recognizable name. The MVP supports the user's plan as a collection of named sessions; it does not generate a complete plan.
-3. The user can rename the plan and add, rename, reorder, or remove sessions.
+1. On first use, the optimizer initializes a default plan ("My training plan") with a first session ("Session 1") and opens it directly. No plan naming or setup action is required.
+2. On later visits, the optimizer opens the first existing plan and its first session. Existing plans and sessions are preserved; initialization never replaces or merges stored data.
+3. The user can add, rename, reorder, or remove sessions. Plan persistence and APIs remain multi-plan-capable for backward compatibility, although the primary workflow is single-plan-first.
 4. Removing a session removes its exercise selections from that plan. It does not delete the corresponding exercises from the shared exercise library.
 5. The user selects a session to inspect or edit it.
 
@@ -40,7 +40,7 @@ The deterministic greedy ranking strategy and candidate-selection details are sp
 
 | Situation | Expected MVP behavior |
 |---|---|
-| No plan exists | Show an empty state with a clear action to create a plan. Do not show a fabricated analysis. |
+| No plan exists | Automatically create a default plan and first empty session, then open the usable workspace. If initialization fails, show a clear retry action and do not leave the user at a dead end. |
 | Plan exists but has no sessions | Show an empty state prompting the user to add a session. No session analysis is available. |
 | Session contains no exercises | Show zero coverage for every tracked muscle and identify all as uncovered. Offer the user a path to add exercises; recommendations may be shown only if a usable exercise library exists. |
 | Same exercise is added twice to one session | Prevent the duplicate selection and explain that the exercise is already in the session. This avoids accidental double-counting when no set/volume data exists. |

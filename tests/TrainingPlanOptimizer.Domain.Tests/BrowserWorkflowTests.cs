@@ -127,4 +127,129 @@ public sealed class BrowserWorkflowTests
         await page.Locator("#selected button[data-remove]").First.ClickAsync();
         await Assertions.Expect(page.Locator("#selected .exercise")).ToHaveCountAsync(before);
     }
+
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task Backup_and_restore_controls_are_secure_accessible_and_confirm_destructive_restore()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("APP_BASE_URL")
+            ?? throw new InvalidOperationException("APP_BASE_URL must point to the isolated test application.");
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        var page = await browser.NewPageAsync();
+        var restoreRequests = 0;
+        string? lastRestoreBody = null;
+        string? lastRestoreAuthorization = null;
+        string? downloadAuthorization = null;
+
+        await page.RouteAsync("**/api/backup", async route =>
+        {
+            var authorization = route.Request.Headers.TryGetValue("authorization", out var value) ? value : "";
+            if (route.Request.Method == "GET")
+            {
+                downloadAuthorization = authorization;
+                if (authorization != "Bearer correct-key")
+                {
+                    await route.FulfillAsync(new RouteFulfillOptions { Status = 401, Body = "" });
+                    return;
+                }
+
+                await route.FulfillAsync(new RouteFulfillOptions
+                {
+                    Status = 200,
+                    ContentType = "application/json",
+                    Headers = new Dictionary<string, string> { ["Content-Disposition"] = "attachment; filename=training-plan-backup.json" },
+                    Body = "{\\"schemaVersion\\":1,\\"plans\\":[]}"
+                });
+                return;
+            }
+
+            restoreRequests++;
+            lastRestoreAuthorization = authorization;
+            lastRestoreBody = await route.Request.PostDataAsync();
+            if (authorization != "Bearer correct-key")
+            {
+                await route.FulfillAsync(new RouteFulfillOptions { Status = 401, Body = "" });
+                return;
+            }
+            if (lastRestoreBody?.Contains("invalid", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                await route.FulfillAsync(new RouteFulfillOptions
+                {
+                    Status = 400,
+                    ContentType = "application/problem+json",
+                    Body = "{\\"detail\\":\\"Backup rejected: unsupported schema version.\\"}"
+                });
+                return;
+            }
+            await route.FulfillAsync(new RouteFulfillOptions { Status = 204, Body = "" });
+        });
+
+        await page.GotoAsync(baseUrl);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Backup and restore" })).ToBeVisibleAsync();
+        var key = page.GetByLabel("Backup key");
+
+        // Incorrect credentials produce actionable feedback and are cleared from the field.
+        await key.FillAsync("wrong-secret");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Download backup" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("Backup authorization failed");
+        Assert.Equal("", await key.InputValueAsync());
+        Assert.DoesNotContain("wrong-secret", await page.Locator("body").InnerTextAsync());
+
+        // The download button can be operated from the keyboard and sends the bearer token.
+        await key.FillAsync("correct-key");
+        var downloadTask = page.WaitForDownloadAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Download backup" }).FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        var download = await downloadTask;
+        Assert.Equal("training-plan-backup.json", download.SuggestedFilename);
+        Assert.Equal("Bearer correct-key", downloadAuthorization);
+        Assert.Equal("", await key.InputValueAsync());
+
+        var file = page.Locator("#backupFile");
+        await file.SetInputFilesAsync(new FilePayload
+        {
+            Name = "training-plan-backup.json",
+            MimeType = "application/json",
+            Buffer = System.Text.Encoding.UTF8.GetBytes("{\\"schemaVersion\\":1,\\"plans\\":[]}")
+        });
+
+        // A dismissed confirmation must not issue a restore request.
+        await key.FillAsync("correct-key");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Restore selected backup" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Restore cancelled");
+        Assert.Equal(0, restoreRequests);
+        Assert.Equal("", await key.InputValueAsync());
+
+        // Invalid backup feedback does not reveal the bearer secret.
+        await file.SetInputFilesAsync(new FilePayload
+        {
+            Name = "invalid.json",
+            MimeType = "application/json",
+            Buffer = System.Text.Encoding.UTF8.GetBytes("{\\"invalid\\":true}")
+        });
+        await key.FillAsync("correct-key");
+        page.Dialog += (_, dialog) => _ = dialog.AcceptAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Restore selected backup" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("Backup rejected: unsupported schema version");
+        Assert.Equal("", await key.InputValueAsync());
+        Assert.DoesNotContain("correct-key", await page.Locator("body").InnerTextAsync());
+
+        // A valid backup is sent only after confirmation and uses the bearer header.
+        await file.SetInputFilesAsync(new FilePayload
+        {
+            Name = "training-plan-backup.json",
+            MimeType = "application/json",
+            Buffer = System.Text.Encoding.UTF8.GetBytes("{\\"schemaVersion\\":1,\\"plans\\":[]}")
+        });
+        await key.FillAsync("correct-key");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Restore selected backup" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Backup restored successfully");
+        Assert.Equal(2, restoreRequests);
+        Assert.Equal("Bearer correct-key", lastRestoreAuthorization);
+        Assert.Contains("schemaVersion", lastRestoreBody);
+        Assert.Equal("", await key.InputValueAsync());
+    }
 }

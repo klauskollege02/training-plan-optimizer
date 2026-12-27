@@ -18,10 +18,13 @@ The MVP is a self-managed, single-user strength-training plan optimizer. It anal
 - Expose plan/session/exercise-library workflows through a small application API.
 - Deliver a responsive interface for plan editing, exercise selection, coverage visualization (front/back plus accessible text), and recommendation review/addition.
 
-### M3 — Operational readiness
+### M3 — Operational readiness (complete)
 - Add backup/restore and migration guidance for local data.
 - Add end-to-end/browser/container smoke tests and validate the CI image-publication workflow.
 - Refine accessibility, error handling, and release documentation.
+
+### M4 — Post-MVP usability
+- #40: Add an in-app backup and restore workflow using the existing authenticated backup API, with explicit replacement confirmation and accessible feedback.
 
 ## Delivery rules
 

@@ -213,28 +213,28 @@ public sealed class JsonTrainingPlanStore
         return options;
     }
 
-    private sealed class StoreDocument
+    public sealed class StoreDocument
     {
         public int SchemaVersion { get; set; } = CurrentSchemaVersion;
         public PlanDocument? Plan { get; set; }
         public List<ExerciseDocument>? MappingOverrides { get; set; } = [];
     }
 
-    private sealed class PlanDocument
+    public sealed class PlanDocument
     {
         public string? Id { get; set; }
         public string? Name { get; set; }
         public List<SessionDocument>? Sessions { get; set; } = [];
     }
 
-    private sealed class SessionDocument
+    public sealed class SessionDocument
     {
         public string? Id { get; set; }
         public string? Name { get; set; }
         public List<ExerciseDocument>? Exercises { get; set; } = [];
     }
 
-    private sealed class ExerciseDocument
+    public sealed class ExerciseDocument
     {
         public string? Id { get; set; }
         public string? Name { get; set; }
@@ -243,7 +243,7 @@ public sealed class JsonTrainingPlanStore
         public List<ContributionDocument>? Contributions { get; set; } = [];
     }
 
-    private sealed class ContributionDocument
+    public sealed class ContributionDocument
     {
         public string? MuscleId { get; set; }
         public decimal Value { get; set; }

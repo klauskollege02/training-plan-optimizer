@@ -168,7 +168,7 @@ public sealed class BrowserWorkflowTests
 
             restoreRequests++;
             lastRestoreAuthorization = authorization;
-            lastRestoreBody = await route.Request.PostDataAsync();
+            lastRestoreBody = route.Request.PostData;
             if (authorization != "Bearer correct-key")
             {
                 await route.FulfillAsync(new RouteFulfillOptions { Status = 401, Body = "" });

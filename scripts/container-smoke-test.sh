@@ -4,7 +4,6 @@ set -Eeuo pipefail
 image="${1:-training-plan-optimizer:ci}"
 container_name="training-plan-optimizer-smoke-$$"
 data_dir="$(mktemp -d)"
-failed=0
 
 cleanup() {
   status=$?

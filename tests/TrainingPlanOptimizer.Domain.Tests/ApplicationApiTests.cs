@@ -136,8 +136,8 @@ public sealed class ApplicationApiTests
 
             var workspace = await client.GetFromJsonAsync<JsonElement>("/api/workspace");
             Assert.Equal(planId, workspace.GetProperty("id").GetString());
-            Assert.Equal("My existing plan", workspace!.Value.GetProperty("name").GetString());
-            Assert.Equal(sessionId, workspace!.Value.GetProperty("sessions")[0].GetProperty("id").GetString());
+            Assert.Equal("My existing plan", workspace.GetProperty("name").GetString());
+            Assert.Equal(sessionId, workspace.GetProperty("sessions")[0].GetProperty("id").GetString());
             var plans = await client.GetFromJsonAsync<JsonElement[]>("/api/plans");
             Assert.Equal(2, plans!.Length);
             Assert.Equal("Another legacy plan", plans[1].GetProperty("name").GetString());

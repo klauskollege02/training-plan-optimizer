@@ -16,5 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/TrainingPlanOptimizer.Domain/TrainingPlanOptimizer.Domain.csproj" />
+    <ProjectReference Include="../../src/TrainingPlanOptimizer.Web/TrainingPlanOptimizer.Web.csproj" />
   </ItemGroup>
 </Project>

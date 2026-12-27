@@ -72,7 +72,7 @@ Then check `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/health`.
 
 ## Persistent application data
 
-The application registers a local JSON plan store. By default it writes `plans.json` under the application's `data` directory. Set the `DataDirectory` application configuration key (for example, environment variable `DataDirectory=/var/lib/training-plan-optimizer`) to select a durable location, and mount that directory from persistent local storage in the runtime environment. Without a persistent mount, container replacement may discard plans.
+The application registers a local JSON plan store. By default it writes `plans.json` under the current user's local application-data directory (in the container, the runtime user's home data directory). Set the `DataDirectory` application configuration key (for example, environment variable `DataDirectory=/var/lib/training-plan-optimizer`) to select a durable location, and mount that directory from persistent local storage in the runtime environment. Without a persistent mount, container replacement may discard plans.
 
 The store uses a versioned document, sequential schema migrations, serialized in-process writes, and temporary-file replacement. Curated catalog revisions are stored as references; user mapping overrides are stored separately and do not modify curated defaults. The initial implementation is intended for one application instance and a small single-user dataset. Backups and restore procedures remain M3 work.
 

@@ -16,12 +16,12 @@ public sealed class ReferenceDataCatalogTests
     }
 
     [Fact]
-    public void Exercise_catalog_loads_searchable_entries_with_required_review_metadata()
+    public void Expanded_exercise_catalog_loads_searchable_entries_with_required_review_metadata()
     {
         var catalog = ExerciseCatalog.Load();
 
-        Assert.Equal("0.1.0", catalog.DatasetVersion);
-        Assert.Equal(5, catalog.Entries.Count);
+        Assert.Equal("0.2.0", catalog.DatasetVersion);
+        Assert.Equal(25, catalog.Entries.Count);
         Assert.False(string.IsNullOrWhiteSpace(catalog.Notice));
 
         foreach (var entry in catalog.Entries)
@@ -44,11 +44,38 @@ public sealed class ReferenceDataCatalogTests
         }
     }
 
+    [Theory]
+    [InlineData("machine-chest-press-seated", "upper-chest", "lower-chest")]
+    [InlineData("pull-up-pronated", "lats", "biceps")]
+    [InlineData("assisted-pull-up-pronated", "lats", "upper-back")]
+    [InlineData("chin-up-supinated", "lats", "biceps")]
+    [InlineData("leg-press", "quadriceps", "glutes")]
+    [InlineData("standing-calf-raise", "calves", "calves")]
+    public void Requested_and_representative_movements_have_expected_mappings(
+        string exerciseId, string firstMuscle, string secondMuscle)
+    {
+        var entry = Assert.Single(ExerciseCatalog.Load().Entries.Where(item => item.Id == exerciseId));
+
+        Assert.Equal("provisional", entry.ReviewStatus);
+        Assert.Contains(entry.Exercise.Mapping.Contributions, item => item.MuscleId.Value == firstMuscle);
+        Assert.Contains(entry.Exercise.Mapping.Contributions, item => item.MuscleId.Value == secondMuscle);
+    }
+
+    [Fact]
+    public void Expanded_catalog_includes_entries_across_all_existing_muscle_groups()
+    {
+        var mappedMuscles = ExerciseCatalog.Load().Entries
+            .SelectMany(entry => entry.Exercise.Mapping.Contributions)
+            .Select(contribution => contribution.MuscleId)
+            .ToHashSet();
+
+        Assert.All(MuscleCatalog.All, muscle => Assert.Contains(muscle.Id, mappedMuscles));
+    }
+
     [Fact]
     public void Mapped_entries_are_explicitly_provisional_until_reviewed()
     {
-        var catalog = ExerciseCatalog.Load();
-        var mapped = catalog.Entries.Where(entry => entry.Exercise.IsMapped).ToArray();
+        var mapped = ExerciseCatalog.Load().Entries.Where(entry => entry.Exercise.IsMapped).ToArray();
 
         Assert.NotEmpty(mapped);
         Assert.All(mapped, entry => Assert.Equal("provisional", entry.ReviewStatus));

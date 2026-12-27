@@ -1,0 +1,561 @@
+{
+  "datasetVersion": "0.2.0",
+  "notice": "All mapped contribution values are provisional planning estimates, not measured activation or prescriptions. They require independent named curator review before release as reviewed defaults. Exercise execution, anatomy, technique, equipment, and context affect actual stimulus.",
+  "exercises": [
+    {
+      "id": "barbell-bench-press-flat",
+      "name": "Barbell bench press",
+      "movementVariant": "Flat bench, standard grip, barbell",
+      "rationale": "Horizontal pressing emphasizes the chest while the elbow extensors and anterior shoulder assist the press. Relative estimates are intentionally conservative and provisional.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "upper-chest",
+          "value": 0.35
+        },
+        {
+          "muscleId": "lower-chest",
+          "value": 0.45
+        },
+        {
+          "muscleId": "triceps",
+          "value": 0.2
+        },
+        {
+          "muscleId": "front-deltoids",
+          "value": 0.2
+        }
+      ]
+    },
+    {
+      "id": "dumbbell-incline-press-30",
+      "name": "Incline dumbbell press",
+      "movementVariant": "Dumbbells, bench set to approximately 30 degrees",
+      "rationale": "The inclined pressing angle shifts emphasis toward the clavicular chest region; triceps and anterior deltoids assist. Individual setup and range of motion change the emphasis.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "upper-chest",
+          "value": 0.45
+        },
+        {
+          "muscleId": "lower-chest",
+          "value": 0.15
+        },
+        {
+          "muscleId": "triceps",
+          "value": 0.15
+        },
+        {
+          "muscleId": "front-deltoids",
+          "value": 0.25
+        }
+      ]
+    },
+    {
+      "id": "lat-pulldown-wide-pronated",
+      "name": "Lat pulldown",
+      "movementVariant": "Cable, wide-to-moderate pronated grip, pull to upper chest",
+      "rationale": "Shoulder adduction and extension make the lats a primary intended target; elbow flexors and scapular retractors contribute as synergists.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "lats",
+          "value": 0.45
+        },
+        {
+          "muscleId": "biceps",
+          "value": 0.2
+        },
+        {
+          "muscleId": "upper-back",
+          "value": 0.15
+        },
+        {
+          "muscleId": "forearms",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "chest-supported-row-neutral",
+      "name": "Chest-supported row",
+      "movementVariant": "Incline bench support, neutral-grip dumbbells",
+      "rationale": "Horizontal pulling trains scapular retractors and shoulder extensors, with elbow flexors assisting; chest support reduces the need to stabilize the torso.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "upper-back",
+          "value": 0.4
+        },
+        {
+          "muscleId": "lats",
+          "value": 0.25
+        },
+        {
+          "muscleId": "rear-deltoids",
+          "value": 0.2
+        },
+        {
+          "muscleId": "biceps",
+          "value": 0.15
+        }
+      ]
+    },
+    {
+      "id": "goblet-squat-unmapped",
+      "name": "Goblet squat",
+      "movementVariant": "Dumbbell or kettlebell held at the chest; depth and stance user-selected",
+      "rationale": "Included as a searchable starter movement, but no shared contribution estimate is supplied until stance, depth, and review criteria are agreed.",
+      "provenance": "Catalog identity only; deliberately unmapped rather than inferring values from a movement name.",
+      "reviewer": "Project maintainers",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "unmapped",
+      "contributions": []
+    },
+    {
+      "id": "machine-chest-press-seated",
+      "name": "Seated machine chest press",
+      "movementVariant": "Selectorized machine, seated with handles around mid-chest; controlled horizontal press",
+      "rationale": "Horizontal pressing primarily targets the pectoral muscles; triceps and anterior deltoids assist. Machine path and handle height vary by model.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "upper-chest",
+          "value": 0.25
+        },
+        {
+          "muscleId": "lower-chest",
+          "value": 0.4
+        },
+        {
+          "muscleId": "triceps",
+          "value": 0.15
+        },
+        {
+          "muscleId": "front-deltoids",
+          "value": 0.15
+        }
+      ]
+    },
+    {
+      "id": "assisted-pull-up-pronated",
+      "name": "Assisted pull-up",
+      "movementVariant": "Assisted pull-up machine or band, pronated grip, pull until chin clears bar",
+      "rationale": "Vertical pulling emphasizes the lats, with elbow flexors, scapular retractors, and grip contributing; assistance changes loading, not the broad movement pattern.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "lats",
+          "value": 0.45
+        },
+        {
+          "muscleId": "upper-back",
+          "value": 0.2
+        },
+        {
+          "muscleId": "biceps",
+          "value": 0.2
+        },
+        {
+          "muscleId": "forearms",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "pull-up-pronated",
+      "name": "Pull-up",
+      "movementVariant": "Bodyweight, pronated grip, full comfortable range of motion",
+      "rationale": "Vertical pulling emphasizes shoulder adduction/extension by the lats; elbow flexors, scapular muscles, and grip assist.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "lats",
+          "value": 0.5
+        },
+        {
+          "muscleId": "upper-back",
+          "value": 0.2
+        },
+        {
+          "muscleId": "biceps",
+          "value": 0.2
+        },
+        {
+          "muscleId": "forearms",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "chin-up-supinated",
+      "name": "Chin-up",
+      "movementVariant": "Bodyweight, supinated grip, full comfortable range of motion",
+      "rationale": "Supinated vertical pulling emphasizes the lats while increasing the elbow-flexor contribution relative to many pronated pull-up setups.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "lats",
+          "value": 0.4
+        },
+        {
+          "muscleId": "upper-back",
+          "value": 0.15
+        },
+        {
+          "muscleId": "biceps",
+          "value": 0.3
+        },
+        {
+          "muscleId": "forearms",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "machine-shoulder-press",
+      "name": "Seated machine shoulder press",
+      "movementVariant": "Selectorized machine, upright seat, press overhead in scapular plane",
+      "rationale": "Overhead pressing primarily involves the deltoids, with triceps assisting; exact regional emphasis depends on machine path and grip.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "front-deltoids",
+          "value": 0.4
+        },
+        {
+          "muscleId": "side-deltoids",
+          "value": 0.2
+        },
+        {
+          "muscleId": "triceps",
+          "value": 0.2
+        }
+      ]
+    },
+    {
+      "id": "dumbbell-lateral-raise",
+      "name": "Dumbbell lateral raise",
+      "movementVariant": "Standing, dumbbells at sides, raise arms in a comfortable slight-forward plane",
+      "rationale": "Shoulder abduction primarily targets the middle deltoid region; upper trapezius may assist, but it is not separately represented in this taxonomy.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "side-deltoids",
+          "value": 0.5
+        },
+        {
+          "muscleId": "front-deltoids",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "reverse-dumbbell-fly",
+      "name": "Reverse dumbbell fly",
+      "movementVariant": "Chest-supported or hinged torso, raise arms laterally with light dumbbells",
+      "rationale": "Horizontal shoulder abduction emphasizes rear deltoids and scapular retractors; torso support reduces balance demands.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "rear-deltoids",
+          "value": 0.4
+        },
+        {
+          "muscleId": "upper-back",
+          "value": 0.25
+        }
+      ]
+    },
+    {
+      "id": "dumbbell-biceps-curl",
+      "name": "Dumbbell biceps curl",
+      "movementVariant": "Standing, supinated or supinating grip, elbow flexion with upper arms near torso",
+      "rationale": "Elbow flexion with a supinated grip targets the elbow flexors, especially biceps; forearm muscles assist with grip and rotation.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "biceps",
+          "value": 0.45
+        },
+        {
+          "muscleId": "forearms",
+          "value": 0.15
+        }
+      ]
+    },
+    {
+      "id": "cable-triceps-pushdown",
+      "name": "Cable triceps pushdown",
+      "movementVariant": "Cable station, straight or angled bar, elbows near torso, extend elbows",
+      "rationale": "Elbow extension primarily targets the triceps; shoulder position and attachment affect comfort and emphasis.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "triceps",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "overhead-cable-triceps-extension",
+      "name": "Overhead cable triceps extension",
+      "movementVariant": "Cable station, upper arms elevated, extend elbows overhead",
+      "rationale": "Overhead elbow extension trains the triceps in a lengthened shoulder position; all heads contribute, with regional emphasis varying by anatomy and setup.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "triceps",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "kneeling-cable-crunch",
+      "name": "Kneeling cable crunch",
+      "movementVariant": "High cable, kneeling position, flex trunk without pulling primarily with arms",
+      "rationale": "Loaded trunk flexion emphasizes the rectus abdominis; obliques assist with trunk control and resist unwanted rotation. Technique determines how much movement occurs at the trunk.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "abs",
+          "value": 0.45
+        },
+        {
+          "muscleId": "obliques",
+          "value": 0.05
+        }
+      ]
+    },
+    {
+      "id": "leg-press",
+      "name": "45-degree leg press",
+      "movementVariant": "Sled machine, feet around shoulder width, controlled depth within comfortable range",
+      "rationale": "Knee and hip extension train quadriceps and gluteal muscles; stance and depth change relative emphasis.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "quadriceps",
+          "value": 0.4
+        },
+        {
+          "muscleId": "glutes",
+          "value": 0.3
+        },
+        {
+          "muscleId": "adductors",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "leg-extension-machine",
+      "name": "Seated leg extension",
+      "movementVariant": "Selectorized machine, extend knees through comfortable range",
+      "rationale": "Open-chain knee extension directly targets the quadriceps.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "quadriceps",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "seated-leg-curl",
+      "name": "Seated leg curl",
+      "movementVariant": "Selectorized machine, flex knees from a seated hip-flexed position",
+      "rationale": "Knee flexion targets the hamstrings; seated hip flexion places them at a longer muscle length than prone setups.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "hamstrings",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "romanian-deadlift",
+      "name": "Romanian deadlift",
+      "movementVariant": "Barbell or dumbbells, soft knees, hinge hips while keeping load close",
+      "rationale": "Hip hinging loads the hamstrings and gluteals; spinal erectors brace isometrically to maintain trunk position.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "hamstrings",
+          "value": 0.4
+        },
+        {
+          "muscleId": "glutes",
+          "value": 0.35
+        },
+        {
+          "muscleId": "spinal-erectors",
+          "value": 0.2
+        },
+        {
+          "muscleId": "forearms",
+          "value": 0.05
+        }
+      ]
+    },
+    {
+      "id": "barbell-hip-thrust",
+      "name": "Barbell hip thrust",
+      "movementVariant": "Upper back supported on bench, barbell across hips, extend hips",
+      "rationale": "Loaded hip extension emphasizes gluteals; hamstrings and trunk musculature contribute depending on setup.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "glutes",
+          "value": 0.5
+        },
+        {
+          "muscleId": "hamstrings",
+          "value": 0.1
+        },
+        {
+          "muscleId": "abs",
+          "value": 0.05
+        }
+      ]
+    },
+    {
+      "id": "standing-calf-raise",
+      "name": "Standing calf raise",
+      "movementVariant": "Standing machine or bodyweight, raise heels through comfortable ankle range",
+      "rationale": "Plantar flexion with a relatively straight knee emphasizes the gastrocnemius, with soleus also contributing; both are grouped as calves here.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "calves",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "hip-abduction-machine",
+      "name": "Seated hip abduction",
+      "movementVariant": "Hip abduction machine, move knees outward against resistance",
+      "rationale": "Hip abduction targets the hip abductors, including gluteus medius/minimus; the taxonomy groups these as abductors.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "abductors",
+          "value": 0.45
+        },
+        {
+          "muscleId": "glutes",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "hip-adduction-machine",
+      "name": "Seated hip adduction",
+      "movementVariant": "Hip adduction machine, bring knees inward against resistance",
+      "rationale": "Hip adduction targets the adductor group; contribution depends on range and setup.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "adductors",
+          "value": 0.45
+        }
+      ]
+    },
+    {
+      "id": "back-extension",
+      "name": "45-degree back extension",
+      "movementVariant": "Roman chair, controlled hip extension with neutral trunk; bodyweight or light load",
+      "rationale": "Hip extension recruits gluteals and hamstrings; spinal erectors contribute to trunk stabilization and extension depending on execution.",
+      "provenance": "Provisional qualitative synthesis of standard exercise mechanics and common coaching descriptions; not a measured-activation conversion or a claim of universal muscle recruitment.",
+      "reviewer": "Project maintainers (provisional; independent named reviewer pending)",
+      "revisionDate": "2026-12-27",
+      "reviewStatus": "provisional",
+      "contributions": [
+        {
+          "muscleId": "spinal-erectors",
+          "value": 0.3
+        },
+        {
+          "muscleId": "glutes",
+          "value": 0.25
+        },
+        {
+          "muscleId": "hamstrings",
+          "value": 0.2
+        }
+      ]
+    }
+  ]
+}

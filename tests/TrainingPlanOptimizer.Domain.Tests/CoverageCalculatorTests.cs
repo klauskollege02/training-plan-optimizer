@@ -125,7 +125,8 @@ public sealed class CoverageCalculatorTests
         var second = CoverageCalculator.Calculate(session);
 
         Assert.Equal(MuscleCatalog.All.Select(m => m.Id), first.Muscles.Select(m => m.Muscle.Id));
-        Assert.Equal(first, second);
+        Assert.Equal(first.Muscles, second.Muscles);
+        Assert.Equal(first.UnmappedExerciseIds, second.UnmappedExerciseIds);
     }
 
     [Fact]

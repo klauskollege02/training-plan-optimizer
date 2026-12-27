@@ -45,6 +45,7 @@ public sealed class BrowserWorkflowTests
         await page.GetByPlaceholder("Name").FillAsync("Browser verification plan");
         await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Browser verification plan" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("No sessions yet. Add a session to begin.")).ToBeVisibleAsync();
 
         await page.Locator("#addSession").ClickAsync();
         await page.GetByPlaceholder("Name").FillAsync("Upper A");
@@ -64,7 +65,7 @@ public sealed class BrowserWorkflowTests
             .FirstOrDefault(exercise => !exercise.GetProperty("mapping").GetProperty("isMapped").GetBoolean())
             .GetProperty("name").GetString();
         Assert.False(string.IsNullOrWhiteSpace(unmappedName));
-        await page.GetByRole(AriaRole.Textbox, new() { Name = "Search exercises" }).FillAsync(unmappedName!);
+        await page.Locator("#search").FillAsync(unmappedName!);
         await Assertions.Expect(page.Locator("#catalog")).ToContainTextAsync("Unmapped — no estimate");
 
         // Add a known mapped exercise and confirm the coverage state changes from zero.

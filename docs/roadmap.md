@@ -29,8 +29,8 @@ Backup and restore remain available for data safety, but are secondary maintenan
 ### M4 — UX-first single-plan experience (active)
 Deliver in dependency order, one issue at a time:
 - #42: Remove first-use plan setup with an automatic single-plan workspace. (complete)
-- #43: Simplify navigation around one active training plan.
-- #44: Move backup and restore into discreet advanced settings.
+- #43: Simplify navigation around one active training plan. (complete)
+- #44: Move backup and restore into discreet advanced settings. (complete)
 - #45: Refine session, exercise discovery, and coverage information hierarchy.
 - #46: Polish session navigation and small-screen interaction patterns.
 

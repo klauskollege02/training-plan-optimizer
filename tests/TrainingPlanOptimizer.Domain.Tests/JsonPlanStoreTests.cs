@@ -27,6 +27,25 @@ public sealed class JsonPlanStoreTests
     }
 
     [Fact]
+    public async Task UpdatesAnExistingPlanWithoutCreatingADuplicate()
+    {
+        var directory = CreateDirectory();
+        try
+        {
+            var store = new JsonPlanStore(directory);
+            var original = CreatePlan();
+            await store.SaveAsync(original);
+            await store.SaveAsync(original with { Name = "Updated plan" });
+
+            var plans = await store.ListAsync();
+
+            var saved = Assert.Single(plans);
+            Assert.Equal("Updated plan", saved.Name);
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    [Fact]
     public async Task PreservesSessionOrderAndExerciseSelectionOrder()
     {
         var directory = CreateDirectory();

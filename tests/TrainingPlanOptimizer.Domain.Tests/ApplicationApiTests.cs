@@ -155,6 +155,54 @@ public sealed class ApplicationApiTests
     }
 
     [Fact]
+    public async Task Backup_api_downloads_and_restores_plans_and_rejects_invalid_data()
+    {
+        var dataDirectory = Path.Combine(Path.GetTempPath(), "training-plan-api-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataDirectory);
+        try
+        {
+            using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+                builder.ConfigureAppConfiguration((_, configuration) =>
+                    configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["DataDirectory"] = dataDirectory })));
+            using var client = factory.CreateClient();
+
+            var first = await client.PostAsJsonAsync("/api/plans", new { name = "Backup source" });
+            first.EnsureSuccessStatusCode();
+            var backupResponse = await client.GetAsync("/api/backup");
+            backupResponse.EnsureSuccessStatusCode();
+            Assert.Equal("application/json", backupResponse.Content.Headers.ContentType?.MediaType);
+            Assert.Contains("training-plan-backup.json", backupResponse.Content.Headers.ContentDisposition?.FileName);
+
+            var backup = await backupResponse.Content.ReadAsByteArrayAsync();
+            var second = await client.PostAsJsonAsync("/api/plans", new { name = "Temporary plan" });
+            second.EnsureSuccessStatusCode();
+            var beforeRestore = await client.GetFromJsonAsync<JsonElement[]>("/api/plans");
+            Assert.Equal(2, beforeRestore!.Length);
+
+            using var validContent = new ByteArrayContent(backup);
+            validContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+            var restore = await client.PutAsync("/api/backup", validContent);
+            Assert.Equal(HttpStatusCode.NoContent, restore.StatusCode);
+
+            var afterRestore = await client.GetFromJsonAsync<JsonElement[]>("/api/plans");
+            Assert.Single(afterRestore!);
+            Assert.Equal("Backup source", afterRestore[0].GetProperty("name").GetString());
+
+            using var invalidContent = new StringContent("""{"schemaVersion":99,"plans":[]}""",
+                System.Text.Encoding.UTF8, "application/json");
+            var invalidRestore = await client.PutAsync("/api/backup", invalidContent);
+            Assert.Equal(HttpStatusCode.BadRequest, invalidRestore.StatusCode);
+            var afterInvalidRestore = await client.GetFromJsonAsync<JsonElement[]>("/api/plans");
+            Assert.Single(afterInvalidRestore!);
+            Assert.Equal("Backup source", afterInvalidRestore[0].GetProperty("name").GetString());
+        }
+        finally
+        {
+            if (Directory.Exists(dataDirectory)) Directory.Delete(dataDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Invalid_plan_names_are_rejected_with_a_client_error()
     {
         var dataDirectory = Path.Combine(Path.GetTempPath(), "training-plan-api-tests", Guid.NewGuid().ToString("N"));

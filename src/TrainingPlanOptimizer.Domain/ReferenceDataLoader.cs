@@ -76,7 +76,7 @@ internal static class ReferenceDataLoader
     }
 
     internal static ExerciseDatasetData LoadExerciseDataset()
-        => ReadEmbeddedJson<ExerciseDatasetData>("exercise-catalog.v0.1.json");
+        => ReadEmbeddedJson<ExerciseDatasetData>("exercise-catalog.v0.2.json");
 
     private static T ReadEmbeddedJson<T>(string fileName)
     {

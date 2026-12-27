@@ -88,7 +88,7 @@ public sealed class ApplicationApiTests
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("Training Plan Optimizer", html);
         Assert.Contains("Muscle coverage", html);
-        Assert.Contains("Complementary exercises", html);
+        Assert.Contains("Complementary exercises", html);\n        Assert.Contains("data-muscle", html);\n        Assert.Contains("muscleChooser", html);\n        Assert.Contains("aria-pressed", html);\n        Assert.Contains("Find exercises for", html);
     }
 
     [Fact]

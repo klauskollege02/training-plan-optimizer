@@ -18,23 +18,24 @@ A successful PR build only verifies the PR build. It does not mean the change ha
 GitHub Actions uses `.github/workflows/container.yml`:
 
 1. Pull requests targeting `main` build the container image but do not publish it.
-2. Pushes to `main` build the image and publish it to GitHub Container Registry (GHCR).
-3. Pushing a valid SemVer Git tag in the form `vMAJOR.MINOR.PATCH` (for example, `v1.2.3`) also builds and publishes the image. Create release tags from the commit you intend to release, normally a commit already on `main`.
-4. The workflow uses the repository-scoped `GITHUB_TOKEN` with `packages: write`; no personal access token or repository secret is required for publication.
-5. Every published image receives a full source commit SHA tag. The image reference is:
+2. Pushes to `main` build the image and publish it to GitHub Container Registry (GHCR). The app reports a development SemVer such as `0.1.0-dev.42+1a2b3c4` at `/`.
+3. Pushing a valid SemVer Git tag in the form `vMAJOR.MINOR.PATCH` (for example, `v1.2.3`) also builds and publishes the image. Create release tags from the commit you intend to release, normally a commit already on `main`. The app reports that release version (for example, `1.2.3`).
+4. Release tags may include valid SemVer prerelease or build metadata suffixes. The workflow rejects malformed `v*` tags rather than publishing them as releases.
+5. The workflow uses the repository-scoped `GITHUB_TOKEN` with `packages: write`; no personal access token or repository secret is required for publication.
+6. Every published image receives a full source commit SHA tag. The image reference is:
 
    `ghcr.io/klauskollege02/training-plan-optimizer:sha-<full-commit-sha>`
 
    Replace the placeholder with the SHA from the successful Actions run/commit. This tag identifies the exact source revision.
-6. A SemVer tag such as `v1.2.3` publishes these version tags:
+7. A SemVer tag such as `v1.2.3` publishes these version tags:
    - `v1.2.3` — exact release tag.
    - `1.2.3` — exact version without the prefix.
    - `1.2` — latest patch release in that minor line.
    - `1` — latest release in that major line.
 
    The major/minor aliases move as newer compatible releases are published. Use the exact `1.2.3` tag for deployments and rollbacks; avoid floating aliases in manifests.
-7. The workflow currently targets `linux/amd64`.
-8. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
+8. The workflow currently targets `linux/amd64`.
+9. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
 
 To publish a release after merging changes to `main`:
 
@@ -45,7 +46,7 @@ git tag -a v1.2.3 -m "Release v1.2.3"
 git push origin v1.2.3
 ```
 
-Replace `1.2.3` with the intended version. Follow SemVer: increment PATCH for backwards-compatible fixes, MINOR for backwards-compatible functionality, and MAJOR for incompatible changes. Do not move or reuse an existing release tag.
+Replace `1.2.3` with the intended version. Follow SemVer: increment PATCH for backwards-compatible fixes, MINOR for backwards-compatible functionality, and MAJOR for incompatible changes. The project starts at `0.1.0`; while the major version is zero, the public API is considered unstable. Do not move or reuse an existing release tag.
 
 The GitHub repository is public, but that does not require the container package or running application to be public. The GHCR package is intended to remain **Private**. Package visibility is a registry setting, separate from repository visibility.
 
@@ -53,8 +54,10 @@ The GitHub repository is public, but that does not require the container package
 
 The initial ASP.NET Core sample lives in `src/TrainingPlanOptimizer.Web`. It exposes:
 
-- `/` — a small JSON response confirming the sample application is running.
+- `/` — a one-line plain-text response containing the application name and embedded informational version (for example, `Training Plan Optimizer v1.2.3`).
 - `/health` — an HTTP health endpoint suitable for a container or Kubernetes probe.
+
+The version is set at container build time from the Git tag for releases, or from a development SemVer plus the source commit for builds from `main`. The project file supplies `0.1.0` as the local-build fallback. The SDK's informational version also includes source revision metadata when available.
 
 The container listens on port `8080`. It uses a multi-stage .NET 10 build and runs the published app as the non-root application user supplied by the official ASP.NET runtime image.
 

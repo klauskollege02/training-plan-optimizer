@@ -159,6 +159,65 @@ public sealed class JsonPlanStoreTests
         finally { Directory.Delete(directory, recursive: true); }
     }
 
+    [Fact]
+    public async Task ExportsAndRestoresACompleteBackupIntoAFreshStore()
+    {
+        var sourceDirectory = CreateDirectory();
+        var destinationDirectory = CreateDirectory();
+        try
+        {
+            var original = CreatePlan();
+            var source = new JsonPlanStore(sourceDirectory);
+            await source.SaveAsync(original);
+
+            var backup = await source.ExportAsync();
+            using var stream = new MemoryStream(backup);
+            await new JsonPlanStore(destinationDirectory).RestoreAsync(stream);
+
+            var restored = await new JsonPlanStore(destinationDirectory).GetAsync(original.Id);
+            Assert.NotNull(restored);
+            Assert.Equal(original.Name, restored!.Name);
+            Assert.Equal(original.Sessions.Select(x => x.Id), restored.Sessions.Select(x => x.Id));
+            Assert.Equal(original.MappingOverrides[0].ExerciseId, restored.MappingOverrides[0].ExerciseId);
+        }
+        finally
+        {
+            Directory.Delete(sourceDirectory, recursive: true);
+            Directory.Delete(destinationDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task RejectsInvalidBackupsWithoutChangingExistingPlans()
+    {
+        var directory = CreateDirectory();
+        try
+        {
+            var store = new JsonPlanStore(directory);
+            var original = CreatePlan();
+            await store.SaveAsync(original);
+            var path = Path.Combine(directory, "plans.json");
+            var before = await File.ReadAllBytesAsync(path);
+            var invalidBackups = new[]
+            {
+                "",
+                "not json",
+                """{"plans":[]}""",
+                """{"schemaVersion":99,"plans":[]}""",
+                """{"schemaVersion":1,"plans":[{"id":"broken"}]}"""
+            };
+
+            foreach (var invalidBackup in invalidBackups)
+            {
+                using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(invalidBackup));
+                await Assert.ThrowsAsync<InvalidDataException>(() => store.RestoreAsync(stream));
+                Assert.Equal(before, await File.ReadAllBytesAsync(path));
+                Assert.Equal(original.Name, (await store.GetAsync(original.Id))!.Name);
+            }
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+    }
+
     private static string CreateDirectory()
     {
         var directory = Path.Combine(Path.GetTempPath(), "training-plan-store-tests", Guid.NewGuid().ToString("N"));

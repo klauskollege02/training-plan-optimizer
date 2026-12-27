@@ -91,7 +91,7 @@ public sealed class ApplicationApiTests
 
             var visits = await Task.WhenAll(Enumerable.Range(0, 12)
                 .Select(_ => client.GetFromJsonAsync<JsonElement>("/api/workspace")));
-            var workspaceIds = visits.Select(item => item!.GetProperty("id").GetString()).Distinct().ToArray();
+            var workspaceIds = visits.Select(item => item!.Value.GetProperty("id").GetString()).Distinct().ToArray();
             Assert.Single(workspaceIds);
 
             var plans = await client.GetFromJsonAsync<JsonElement[]>("/api/plans");
@@ -102,7 +102,7 @@ public sealed class ApplicationApiTests
             Assert.Empty(session.GetProperty("exercises").EnumerateArray());
 
             var reload = await client.GetFromJsonAsync<JsonElement>("/api/workspace");
-            Assert.Equal(workspaceIds[0], reload!.GetProperty("id").GetString());
+            Assert.Equal(workspaceIds[0], reload!.Value.GetProperty("id").GetString());
             Assert.Single(await client.GetFromJsonAsync<JsonElement[]>("/api/plans") ?? []);
         }
         finally
@@ -135,9 +135,9 @@ public sealed class ApplicationApiTests
             secondPlan.EnsureSuccessStatusCode();
 
             var workspace = await client.GetFromJsonAsync<JsonElement>("/api/workspace");
-            Assert.Equal(planId, workspace.GetProperty("id").GetString());
-            Assert.Equal("My existing plan", workspace.GetProperty("name").GetString());
-            Assert.Equal(sessionId, workspace.GetProperty("sessions")[0].GetProperty("id").GetString());
+            Assert.Equal(planId, workspace!.Value.GetProperty("id").GetString());
+            Assert.Equal("My existing plan", workspace!.Value.GetProperty("name").GetString());
+            Assert.Equal(sessionId, workspace!.Value.GetProperty("sessions")[0].GetProperty("id").GetString());
             var plans = await client.GetFromJsonAsync<JsonElement[]>("/api/plans");
             Assert.Equal(2, plans!.Length);
             Assert.Equal("Another legacy plan", plans[1].GetProperty("name").GetString());

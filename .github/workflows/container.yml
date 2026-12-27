@@ -53,7 +53,9 @@ jobs:
             version="0.1.0-dev.${GITHUB_RUN_NUMBER}+${GITHUB_SHA:0:7}"
           fi
           docker_tag="${version%%+*}"
+          docker_tag="${version%%+*}"
           echo "value=$version" >> "$GITHUB_OUTPUT"
+          echo "docker_tag=$docker_tag" >> "$GITHUB_OUTPUT"
           echo "docker_tag=$docker_tag" >> "$GITHUB_OUTPUT"
 
       - name: Build image (no push)

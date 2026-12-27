@@ -16,58 +16,38 @@ public sealed class BrowserWorkflowTests
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
         var page = await browser.NewPageAsync();
-        await page.GotoAsync(baseUrl);
-        // The curated starter catalog is fully mapped; inject one explicitly unmapped fixture
-        // through the browser route so the UI's fallback state is still covered deterministically.
-        await page.RouteAsync("**/api/catalog", async route =>
+        var workspaceAttempts = 0;
+        await page.RouteAsync("**/api/workspace", async route =>
         {
-            var response = await route.FetchAsync();
-            var catalog = JsonNode.Parse(await response.TextAsync())!.AsObject();
-            catalog["exercises"]!.AsArray().Add(JsonNode.Parse("""
-                {"id":"unmapped-test-exercise","name":"Unmapped test exercise","movementVariant":"Test movement","rationale":"Synthetic UI fixture","provenance":"Browser test only","reviewer":"Test","revisionDate":"2026-12-27","reviewStatus":"provisional","mapping":{"source":"None","revision":"none","isMapped":false,"contributions":[]}}
-                """));
-            await route.FulfillAsync(new RouteFulfillOptions
-            {
-                Status = response.Status,
-                ContentType = "application/json",
-                Body = catalog.ToJsonString()
-            });
-        });
-
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Start with a plan" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByText("No plans yet. Create one to begin.")).ToBeVisibleAsync();
-
-        // Exercise the visible API-error state without touching a real service.
-        await page.RouteAsync("**/api/plans", async route =>
-        {
-            if (route.Request.Method == "POST")
+            if (workspaceAttempts++ == 0)
                 await route.FulfillAsync(new RouteFulfillOptions
                 {
                     Status = 500,
                     ContentType = "application/problem+json",
-                    Body = "{\"detail\":\"Simulated API failure\"}"
+                    Body = "{\\"detail\\":\\"Simulated workspace initialization failure\\"}"
                 });
             else
                 await route.ContinueAsync();
         });
-        await page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" }).ClickAsync();
-        await page.GetByPlaceholder("Name").FillAsync("Browser verification plan");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("Simulated API failure");
-        await page.UnrouteAsync("**/api/plans");
-
-        // Create the plan and a session through the actual UI.
-        await page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" }).ClickAsync();
-        await page.GetByPlaceholder("Name").FillAsync("Browser verification plan");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Browser verification plan" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByText("No sessions yet. Add a session to begin.")).ToBeVisibleAsync();
-
-        await page.Locator("#addSession").ClickAsync();
-        await page.GetByPlaceholder("Name").FillAsync("Upper A");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Upper A" })).ToBeVisibleAsync();
+        await page.GotoAsync(baseUrl);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Couldn’t open your workspace" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Try again" })).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Try again" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "My training plan" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Session 1" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByText("No exercises selected. Add one from the library to see coverage.")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" })).ToHaveCountAsync(0);
+        await page.UnrouteAsync("**/api/workspace");
+
+        // A reload resumes the same workspace rather than creating a second starter plan.
+        await page.ReloadAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "My training plan" })).ToBeVisibleAsync();
+        using (var plansResponse = await page.APIRequest.GetAsync(baseUrl + "/api/plans"))
+        using (var plansJson = System.Text.Json.JsonDocument.Parse(await plansResponse.TextAsync()))
+        {
+            Assert.Single(plansJson.RootElement.EnumerateArray());
+            Assert.Single(plansJson.RootElement[0].GetProperty("sessions").EnumerateArray());
+        }
 
         // Zero coverage is distinguishable and the full text list is available without the SVG.
         var upperChest = page.Locator("button.muscle[data-muscle='upper-chest']");
@@ -128,6 +108,48 @@ public sealed class BrowserWorkflowTests
         await Assertions.Expect(page.Locator("#selected .exercise")).ToHaveCountAsync(before);
     }
 
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task Existing_plan_data_opens_directly_without_creating_a_starter_plan()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("APP_BASE_URL")
+            ?? throw new InvalidOperationException("APP_BASE_URL must point to the isolated test application.");
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        var page = await browser.NewPageAsync();
+        await page.RouteAsync("**/api/workspace", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200,
+            ContentType = "application/json",
+            Body = """{"id":"legacy-plan","name":"Existing strength plan","sessions":[{"id":"legacy-session","name":"Upper A","exercises":[]}]}"""
+        }));
+        await page.RouteAsync("**/api/plans", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200,
+            ContentType = "application/json",
+            Body = """[{"id":"legacy-plan","name":"Existing strength plan","sessions":[{"id":"legacy-session","name":"Upper A","exercises":[]}]}]"""
+        }));
+        await page.RouteAsync("**/api/plans/legacy-plan/sessions/legacy-session/coverage", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200,
+            ContentType = "application/json",
+            Body = """{"sessionId":"legacy-session","sessionName":"Upper A","muscles":[{"muscleId":"upper-chest","name":"Upper chest","group":"chest","coverage":0,"remainingGap":1,"status":"Uncovered"}],"unmappedExerciseIds":[]}"""
+        }));
+        await page.RouteAsync("**/api/plans/legacy-plan/sessions/legacy-session/recommendations", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200,
+            ContentType = "application/json",
+            Body = """{"sessionId":"legacy-session","sessionName":"Upper A","recommendations":[]}"""
+        }));
+
+        await page.GotoAsync(baseUrl);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Existing strength plan" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Upper A" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Start with a plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" })).ToHaveCountAsync(0);
+    }
 
     [Fact]
     [Trait("Category", "Browser")]

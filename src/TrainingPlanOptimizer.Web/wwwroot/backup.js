@@ -1,4 +1,8 @@
 (() => {
+  const style = document.createElement("style");
+  style.textContent = ".backup-panel{margin:0 0 18px}.backup-fields{display:grid;gap:6px;margin:12px 0}.backup-fields input[type=password],.backup-fields input[type=file]{width:100%;max-width:520px;padding:10px;border:1px solid var(--line);border-radius:8px;background:white}.backup-actions{display:flex;flex-wrap:wrap;gap:8px}.backup-actions button:disabled{opacity:.55;cursor:not-allowed}#backupStatus{min-height:1.2em;margin-bottom:0}";
+  document.head.appendChild(style);
+
   const panel = document.createElement("section");
   panel.className = "card backup-panel";
   panel.setAttribute("aria-labelledby", "backupHeading");

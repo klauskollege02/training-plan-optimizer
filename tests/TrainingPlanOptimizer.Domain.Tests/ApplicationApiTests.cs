@@ -163,8 +163,12 @@ public sealed class ApplicationApiTests
         {
             using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
                 builder.ConfigureAppConfiguration((_, configuration) =>
-                    configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["DataDirectory"] = dataDirectory })));
+                    configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["DataDirectory"] = dataDirectory, ["BackupKey"] = "test-backup-secret" })));
             using var client = factory.CreateClient();
+
+            var unauthorized = await client.GetAsync("/api/backup");
+            Assert.Equal(HttpStatusCode.Unauthorized, unauthorized.StatusCode);
+            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "test-backup-secret");
 
             var first = await client.PostAsJsonAsync("/api/plans", new { name = "Backup source" });
             first.EnsureSuccessStatusCode();

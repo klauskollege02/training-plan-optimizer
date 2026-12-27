@@ -1,4 +1,4 @@
-using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Playwright;
 using Xunit;
 
@@ -17,6 +17,22 @@ public sealed class BrowserWorkflowTests
         await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
         var page = await browser.NewPageAsync();
         await page.GotoAsync(baseUrl);
+        // The curated starter catalog is fully mapped; inject one explicitly unmapped fixture
+        // through the browser route so the UI's fallback state is still covered deterministically.
+        await page.RouteAsync("**/api/catalog", async route =>
+        {
+            var response = await route.FetchAsync();
+            var catalog = JsonNode.Parse(await response.TextAsync())!.AsObject();
+            catalog["exercises"]!.AsArray().Add(JsonNode.Parse("""
+                {"id":"unmapped-test-exercise","name":"Unmapped test exercise","movementVariant":"Test movement","rationale":"Synthetic UI fixture","provenance":"Browser test only","reviewer":"Test","revisionDate":"2026-12-27","reviewStatus":"provisional","mapping":{"source":"None","revision":"none","isMapped":false,"contributions":[]}}
+                """));
+            await route.FulfillAsync(new RouteFulfillOptions
+            {
+                Status = response.Status,
+                ContentType = "application/json",
+                Body = catalog.ToJsonString()
+            });
+        });
 
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Start with a plan" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByText("No plans yet. Create one to begin.")).ToBeVisibleAsync();
@@ -60,12 +76,7 @@ public sealed class BrowserWorkflowTests
         Assert.Equal("false", await upperChest.GetAttributeAsync("aria-pressed"));
 
         // An unmapped catalog entry remains visible and explicitly labelled.
-        var catalogData = await page.EvaluateAsync<JsonElement>("async () => await (await fetch('/api/catalog')).json()");
-        var unmappedName = catalogData.GetProperty("exercises").EnumerateArray()
-            .FirstOrDefault(exercise => !exercise.GetProperty("mapping").GetProperty("isMapped").GetBoolean())
-            .GetProperty("name").GetString();
-        Assert.False(string.IsNullOrWhiteSpace(unmappedName));
-        await page.Locator("#search").FillAsync(unmappedName!);
+        await page.Locator("#search").FillAsync("Unmapped test exercise");
         await Assertions.Expect(page.Locator("#catalog")).ToContainTextAsync("Unmapped — no estimate");
 
         // Add a known mapped exercise and confirm the coverage state changes from zero.

@@ -62,6 +62,7 @@ jobs:
       - name: Run browser workflow and accessibility tests
         env:
           APP_BASE_URL: http://127.0.0.1:5187
+          UX_ARTIFACTS_DIR: ${{ github.workspace }}/artifacts
         run: dotnet test tests/TrainingPlanOptimizer.Domain.Tests/TrainingPlanOptimizer.Domain.Tests.csproj --configuration Release --no-build --filter "Category=Browser"
 
       - name: Stop isolated application
@@ -71,6 +72,15 @@ jobs:
           if [[ -f "$RUNNER_TEMP/training-plan-browser-app.pid" ]]; then
             kill "$(cat "$RUNNER_TEMP/training-plan-browser-app.pid")" 2>/dev/null || true
           fi
+
+      - name: Upload UX screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: session-workspace-ux-screenshots
+          path: artifacts/*.png
+          if-no-files-found: warn
+          retention-days: 14
 
   build:
     name: Build container

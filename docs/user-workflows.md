@@ -10,13 +10,14 @@ This document specifies the MVP workflows for analyzing an existing strength-tra
 4. Removing a session removes its exercise selections from that plan. It does not delete the corresponding exercises from the shared exercise library.
 5. The user selects a session from the primary session navigation to inspect or edit it.
 
-## 2. Populate a session
+## 2. Build a session
 
-1. The user works from the session workspace; the exercise library is immediately available beside the selected session.
-2. The user searches or browses available exercises and can inspect each exercise's muscle-contribution mapping.
-3. The user adds an exercise to the session. The session shows the exercise name and its mapped muscle contributions.
-4. The user can remove an exercise from the session without deleting it from the library.
-5. The same exercise may be selected in different sessions, but only once in a given session. The MVP has no sets or volume field, so duplicate entries in one session would misleadingly inflate additive coverage.
+1. The selected session's exercise list is the primary working surface. It shows the exercise count, each selected exercise's mapped contributions, and a quiet unmapped label when no contribution estimate exists.
+2. When the session is empty, the user gets a direct **Find your first exercise** action that moves focus to the library search.
+3. The exercise library follows the selected list. Search filters by exercise name; a no-results state explains what happened and offers a one-action **Clear search** recovery.
+4. The user adds an exercise from the library. Its action changes to a disabled **Added** state, and the selected list updates with its contribution details.
+5. The user can remove an exercise from the session without deleting it from the library.
+6. The same exercise may be selected in different sessions, but only once in a given session. The MVP has no sets or volume field, so duplicate entries in one session would misleadingly inflate additive coverage.
 
 ## 3. Analyze muscle coverage
 

@@ -44,6 +44,19 @@ public sealed class BrowserWorkflowTests
             else
                 await route.ContinueAsync();
         });
+        var coverageAttempts = 0;
+        await page.RouteAsync("**/api/plans/*/sessions/*/coverage", async route =>
+        {
+            if (coverageAttempts++ == 0)
+                await route.FulfillAsync(new RouteFulfillOptions
+                {
+                    Status = 503,
+                    ContentType = "application/problem+json",
+                    Body = """{"detail":"Simulated analysis service interruption"}"""
+                });
+            else
+                await route.ContinueAsync();
+        });
         await page.GotoAsync(baseUrl);
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Couldn’t open your workspace" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Try again" })).ToBeVisibleAsync();
@@ -52,8 +65,16 @@ public sealed class BrowserWorkflowTests
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Add session" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Session 1" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByText("No exercises selected. Add one from the library to see coverage.")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("No exercises in this session yet.")).ToBeVisibleAsync();
+        var firstExercise = page.GetByRole(AriaRole.Button, new() { Name = "Find your first exercise" });
+        await firstExercise.ClickAsync();
+        Assert.Equal("search", await page.EvaluateAsync<string>("document.activeElement.id"));
+        await Assertions.Expect(page.Locator("#retryAnalysis")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("#coverage")).ToHaveAttributeAsync("aria-busy", "false");
+        await page.Locator("#retryAnalysis").ClickAsync();
+        await Assertions.Expect(page.Locator("button.muscle[data-muscle='upper-chest']")).ToContainTextAsync("Uncovered");
         await page.UnrouteAsync("**/api/workspace");
+        await page.UnrouteAsync("**/api/plans/*/sessions/*/coverage");
 
         // A reload resumes the same workspace rather than creating a second starter plan.
         await page.ReloadAsync();
@@ -66,6 +87,12 @@ public sealed class BrowserWorkflowTests
             Assert.Single(plansJson.RootElement.EnumerateArray());
             Assert.Single(plansJson.RootElement[0].GetProperty("sessions").EnumerateArray());
         }
+
+        // Search gives an explicit no-results state and a one-action recovery.
+        await page.Locator("#search").FillAsync("no-such-exercise-should-match");
+        await Assertions.Expect(page.Locator("#catalog")).ToContainTextAsync("No exercises match");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Clear search" }).ClickAsync();
+        await Assertions.Expect(page.Locator("#catalog .exercise").First).ToBeVisibleAsync();
 
         // Zero coverage is distinguishable and the full text list is available without the SVG.
         var upperChest = page.Locator("button.muscle[data-muscle='upper-chest']");
@@ -81,6 +108,7 @@ public sealed class BrowserWorkflowTests
         await page.Locator("#search").FillAsync("Seated machine chest press");
         await page.Locator("#catalog button[data-add]").First.ClickAsync();
         await Assertions.Expect(page.Locator("#selected")).ToContainTextAsync("Seated machine chest press");
+        await Assertions.Expect(page.Locator("#catalog button[data-add]").First).ToBeDisabledAsync();
         await Assertions.Expect(upperChest).Not.ToContainTextAsync("Uncovered");
         await Assertions.Expect(upperChest).ToContainTextAsync("Partial");
 
@@ -93,6 +121,23 @@ public sealed class BrowserWorkflowTests
         await Assertions.Expect(page.Locator("#selected")).ToContainTextAsync("Incline dumbbell press");
         await Assertions.Expect(upperChest).ToContainTextAsync("100% covered");
         await Assertions.Expect(upperChest).ToContainTextAsync("Covered");
+        await Assertions.Expect(page.Locator("#summary")).ToContainTextAsync("uncovered");
+
+        // Keep visual evidence of the full workflow at desktop and narrow mobile widths.
+        var artifactDirectory = Environment.GetEnvironmentVariable("UX_ARTIFACTS_DIR") ?? "artifacts";
+        Directory.CreateDirectory(artifactDirectory);
+        await page.ScreenshotAsync(new PageScreenshotOptions
+        {
+            Path = Path.Combine(artifactDirectory, "session-workspace-desktop.png"),
+            FullPage = true
+        });
+        await page.SetViewportSizeAsync(390, 844);
+        await page.ScreenshotAsync(new PageScreenshotOptions
+        {
+            Path = Path.Combine(artifactDirectory, "session-workspace-mobile.png"),
+            FullPage = true
+        });
+        await page.SetViewportSizeAsync(1280, 900);
 
         // SVG regions expose an accessible name and keyboard activation; the text list is the alternative.
         await page.RouteAsync("**/api/catalog?muscleId=*", async route =>
@@ -333,7 +378,7 @@ public sealed class BrowserWorkflowTests
         // A dismissed confirmation must not issue a restore request.
         await key.FillAsync("correct-key");
         await page.GetByRole(AriaRole.Button, new() { Name = "Restore selected backup" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Restore cancelled");
+        await Assertions.Expect(page.Locator("#backupStatus")).ToContainTextAsync("Restore cancelled");
         Assert.Equal(0, restoreRequests);
         Assert.Equal("", await key.InputValueAsync());
 
@@ -360,7 +405,7 @@ public sealed class BrowserWorkflowTests
         });
         await key.FillAsync("correct-key");
         await page.GetByRole(AriaRole.Button, new() { Name = "Restore selected backup" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Backup restored successfully");
+        await Assertions.Expect(page.Locator("#backupStatus")).ToContainTextAsync("Backup restored successfully");
         Assert.Equal(2, restoreRequests);
         Assert.Equal("Bearer correct-key", lastRestoreAuthorization);
         Assert.Contains("schemaVersion", lastRestoreBody);

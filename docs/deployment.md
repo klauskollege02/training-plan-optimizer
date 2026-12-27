@@ -99,6 +99,10 @@ The store uses a versioned document, sequential schema migrations, serialized in
 
 ### Backup and restore
 
+The web editor includes a **Backup and restore** panel. Enter the configured BackupKey to download a JSON backup or restore a selected JSON file. The browser sends the key only in the request's Authorization header and clears the password field after each operation; it does not persist the key. Restore requires explicit confirmation that the complete plan collection will be replaced. The panel reports authorization and validation failures without exposing the key. Keep a separate backup before restoring, and reload the editor after a successful restore.
+
+For scripted or recovery workflows, the API can still be used directly:
+
 Set a long, randomly generated `BackupKey` application setting (environment variable `BackupKey`) in the deployment's secret manager. The backup endpoints are disabled unless this secret is configured, and require it as a bearer token. Do not put the key in this repository or in shell history.
 
 Download a backup over HTTPS and save it outside the application's persistent volume:

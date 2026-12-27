@@ -77,7 +77,7 @@ jobs:
                 if printf '%s\n' "$header" | grep -Eq '^[[:alnum:]_-]+(\([^)]*\))?!:' || grep -Eiq '(^|[[:space:]])BREAKING[- ]CHANGE:' <<< "$message"; then
                   bump=major
                   break
-                elif [[ "$header" =~ ^feat(\([^)]*\))?: ]] && [[ "$bump" != major ]]; then
+                elif printf '%s\n' "$header" | grep -Eq '^feat(\([^)]*\))?:' && [[ "$bump" != major ]]; then
                   bump=minor
                 fi
               done

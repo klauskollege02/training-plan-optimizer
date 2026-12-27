@@ -88,7 +88,70 @@ public sealed class ApplicationApiTests
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("Training Plan Optimizer", html);
         Assert.Contains("Muscle coverage", html);
-        Assert.Contains("Complementary exercises", html);\n        Assert.Contains("data-muscle", html);\n        Assert.Contains("muscleChooser", html);\n        Assert.Contains("aria-pressed", html);\n        Assert.Contains("Find exercises for", html);
+        Assert.Contains("Complementary exercises", html);
+        Assert.Contains("data-muscle", html);
+        Assert.Contains("muscleChooser", html);
+        Assert.Contains("aria-pressed", html);
+        Assert.Contains("Find exercises for", html);\n        Assert.Contains("data-muscle", html);\n        Assert.Contains("muscleChooser", html);\n        Assert.Contains("aria-pressed", html);\n        Assert.Contains("Find exercises for", html);
+    }
+
+
+    [Fact]
+    public async Task Catalog_can_be_filtered_by_muscle_and_add_updates_session_coverage()
+    {
+        var dataDirectory = Path.Combine(Path.GetTempPath(), "training-plan-api-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataDirectory);
+        try
+        {
+            using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+                builder.ConfigureAppConfiguration((_, configuration) =>
+                    configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["DataDirectory"] = dataDirectory })));
+            using var client = factory.CreateClient();
+
+            foreach (var (muscleId, expectedExercise) in new[]
+            {
+                ("upper-chest", "Seated machine chest press"),
+                ("lats", "Pull-up")
+            })
+            {
+                var response = await client.GetAsync($"/api/catalog?muscleId={muscleId}");
+                response.EnsureSuccessStatusCode();
+                using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                var exercises = json.RootElement.GetProperty("exercises").EnumerateArray().ToArray();
+                Assert.Contains(expectedExercise, exercises.Select(x => x.GetProperty("name").GetString()));
+                Assert.All(exercises, exercise =>
+                    Assert.Contains(exercise.GetProperty("mapping").GetProperty("contributions").EnumerateArray(),
+                        contribution => contribution.GetProperty("muscleId").GetString() == muscleId));
+            }
+
+            var noMatches = await client.GetAsync("/api/catalog?muscleId=not-a-taxonomy-muscle");
+            noMatches.EnsureSuccessStatusCode();
+            using var emptyJson = JsonDocument.Parse(await noMatches.Content.ReadAsStringAsync());
+            Assert.Empty(emptyJson.RootElement.GetProperty("exercises").EnumerateArray());
+
+            var planResponse = await client.PostAsJsonAsync("/api/plans", new { name = "Muscle picker test" });
+            using var planJson = JsonDocument.Parse(await planResponse.Content.ReadAsStringAsync());
+            var planId = planJson.RootElement.GetProperty("id").GetString()!;
+            var sessionResponse = await client.PostAsJsonAsync($"/api/plans/{planId}/sessions", new { name = "Upper" });
+            using var sessionJson = JsonDocument.Parse(await sessionResponse.Content.ReadAsStringAsync());
+            var sessionId = sessionJson.RootElement.GetProperty("id").GetString()!;
+
+            var before = await client.GetAsync($"/api/plans/{planId}/sessions/{sessionId}/coverage");
+            using var beforeJson = JsonDocument.Parse(await before.Content.ReadAsStringAsync());
+            Assert.Equal("Uncovered", beforeJson.RootElement.GetProperty("muscles").EnumerateArray()
+                .Single(x => x.GetProperty("muscleId").GetString() == "upper-chest").GetProperty("status").GetString());
+
+            var add = await client.PostAsync($"/api/plans/{planId}/sessions/{sessionId}/exercises/machine-chest-press-seated", null);
+            Assert.Equal(HttpStatusCode.OK, add.StatusCode);
+            var after = await client.GetAsync($"/api/plans/{planId}/sessions/{sessionId}/coverage");
+            using var afterJson = JsonDocument.Parse(await after.Content.ReadAsStringAsync());
+            Assert.True(afterJson.RootElement.GetProperty("muscles").EnumerateArray()
+                .Single(x => x.GetProperty("muscleId").GetString() == "upper-chest").GetProperty("coverage").GetDecimal() > 0m);
+        }
+        finally
+        {
+            if (Directory.Exists(dataDirectory)) Directory.Delete(dataDirectory, recursive: true);
+        }
     }
 
     [Fact]

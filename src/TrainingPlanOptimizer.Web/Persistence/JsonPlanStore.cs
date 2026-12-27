@@ -230,9 +230,27 @@ public sealed class JsonPlanStore : IPlanStore
     {
         if (document.SchemaVersion != CurrentSchemaVersion)
             throw new InvalidDataException("Unexpected plan store schema version.");
+        if (document.Plans is null)
+            throw new InvalidDataException("The plan collection is required.");
+        if (document.Plans.Any(plan => plan is null))
+            throw new InvalidDataException("The plan collection cannot contain null entries.");
         if (document.Plans.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != document.Plans.Count)
             throw new InvalidDataException("Plan identifiers must be unique.");
-        foreach (var plan in document.Plans) Validate(plan);
+
+        foreach (var plan in document.Plans)
+        {
+            if (plan.Sessions is null || plan.MappingOverrides is null)
+                throw new InvalidDataException("Plans must include sessions and mappingOverrides collections.");
+            if (plan.Sessions.Any(session => session is null || session.Exercises is null))
+                throw new InvalidDataException("Sessions and their exercise collections cannot be null.");
+            if (plan.Sessions.SelectMany(session => session.Exercises).Any(exercise => exercise is null))
+                throw new InvalidDataException("Exercise selections cannot be null.");
+            if (plan.MappingOverrides.Any(mapping => mapping is null || mapping.Contributions is null))
+                throw new InvalidDataException("Mapping overrides and their contributions cannot be null.");
+            if (plan.MappingOverrides.SelectMany(mapping => mapping.Contributions).Any(contribution => contribution is null))
+                throw new InvalidDataException("Mapping contributions cannot be null.");
+            Validate(plan);
+        }
     }
 
     private static void Validate(StoredPlan plan)

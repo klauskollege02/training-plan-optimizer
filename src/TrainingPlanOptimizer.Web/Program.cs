@@ -43,7 +43,7 @@ app.MapGet("/version", () => Results.Ok(new { version }));
 app.MapHealthChecks("/health");
 
 var api = app.MapGroup("/api");
-api.MapGet("/catalog", (string? search, ExerciseCatalog catalog) =>
+api.MapGet("/catalog", (string? search, string? muscleId, ExerciseCatalog catalog) =>
 {
     var entries = catalog.Entries.AsEnumerable();
     if (!string.IsNullOrWhiteSpace(search))

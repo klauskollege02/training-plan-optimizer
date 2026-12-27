@@ -81,16 +81,14 @@ The workflow only builds and publishes an image. It does not connect to the home
 
 ## Network and security constraints
 
-- No public ingress, public application endpoint, or router port-forwarding by default.
-- Restrict service ingress to the home network using the chosen ingress and network/firewall configuration.
 - Do not put credentials, tokens, or other secrets in the image or repository.
 - Give CI only the package permissions required to publish images. Give k3s a read-only image-pull credential if the registry package is private.
 - Do not give CI cluster-admin credentials just to build and publish an image.
-- Treat runtime dependencies on external services as a separate decision; the desired deployment is local, and should not silently require a public hosted backend.
+- Keep runtime dependencies explicit; public reachability of the current application does not imply permission to add third-party hosted backend dependencies.
 
 ## Not decided yet
 
-- Ingress controller, LAN DNS/hostname, and TLS approach.
+- Details of the existing ingress, DNS, TLS, and image-update automation (owner-managed; do not modify without explicit authorization).
 - Persistent data storage and backup/restore strategy.
 - Image retention and release policy.
 - The exact k3s image-update mechanism and its rollout/health-check behavior (owner-managed; do not modify without explicit authorization).

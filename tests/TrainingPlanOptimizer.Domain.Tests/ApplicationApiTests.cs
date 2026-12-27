@@ -104,7 +104,7 @@ public sealed class ApplicationApiTests
         Assert.Contains("spinal-erectors", html);
         Assert.Contains("abductors", html);
         Assert.Contains("adductors", html);
-        Assert.DoesNotContain("<circle class=\\"muscle-pick", html);
+        Assert.DoesNotContain("""<circle class="muscle-pick""", html);
 
     }
 

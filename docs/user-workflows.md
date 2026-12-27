@@ -58,3 +58,15 @@ The deterministic greedy ranking strategy and candidate-selection details are sp
 - Empty and unmapped states must be distinguishable from loading or error states.
 - The optimizer explains estimates and gaps. It does not tell users how many sets or repetitions to perform or prescribe load, effort, or recovery.
 - Analysis and recommendations must not silently add, remove, or rewrite exercises.
+
+
+## 5. Back up and restore plan data
+
+1. Open **Backup and restore** from the plan editor.
+2. Enter the deployment's configured BackupKey and choose **Download backup**. The key is used only for that request and is cleared from the field afterward.
+3. Store the downloaded JSON file somewhere separate from the application's persistent data volume.
+4. To restore, choose the backup JSON file, enter the BackupKey, and choose **Restore selected backup**.
+5. Read and accept the confirmation that restoring replaces every plan currently stored in the application. Cancelling leaves the current plans unchanged.
+6. After a successful restore, reload the page to view the restored plans.
+
+The backup controls do not save the BackupKey in browser storage. Backup and restore remain unavailable unless the deployment has configured the BackupKey. Restore accepts only a valid backup schema supported by the running application; a rejected backup leaves existing data unchanged.

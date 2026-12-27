@@ -9,7 +9,7 @@ The root route serves the responsive plan editor using the same-origin `/api` en
 3. Review the anatomically arranged front/back illustrative muscle regions, coverage legend, and complete accessible list of muscle names, estimated percentages, and uncovered/partial/covered statuses. On narrow screens, switch between front and back views; every muscle remains selectable from the list.
 4. Review ranked complementary exercises. Each suggestion explains its marginal gain and the muscle gaps it addresses. Choose **Add to session** to apply it.
 
-Plans and sessions can be renamed; plans can be deleted. Coverage and recommendations refresh after edits. The MVP excludes sets, repetitions, load, effort, recovery, and performance tracking.
+Plans and sessions can be renamed; plans can be deleted. The **Backup and restore** panel downloads the current plan data or restores a selected JSON backup using the configured BackupKey. Restore clearly warns that it replaces all plans and requires explicit confirmation. The key is not saved by the browser UI. Coverage and recommendations refresh after edits. The MVP excludes sets, repetitions, load, effort, recovery, and performance tracking.
 
 Contribution percentages are provisional planning estimates, not measured activation or prescriptions. The diagrams use selectable illustrative muscle-region shapes rather than point markers. Their boundaries are explanatory, not clinical anatomy. The adjacent text values and status labels remain the accessible source of truth; coverage state is communicated through both color and labels/borders.
 

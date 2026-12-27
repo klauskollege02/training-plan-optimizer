@@ -34,7 +34,7 @@ This document specifies the MVP workflows for analyzing an existing strength-tra
 4. The user can inspect a suggestion and choose to add it to the session; recommendations do not silently modify the plan.
 5. The user can re-run or revisit analysis after editing the session.
 
-Recommendation ranking and candidate-selection details are specified separately; this workflow does not prescribe a particular optimization algorithm.
+The deterministic greedy ranking strategy and candidate-selection details are specified in [Recommendation strategy](recommendations.md). Each selected candidate explains the remaining gap it addresses; recommendations are derived only and do not mutate the session.
 
 ## Edge-case behavior
 

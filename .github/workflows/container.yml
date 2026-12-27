@@ -74,7 +74,7 @@ jobs:
               for commit in "${commits[@]}"; do
                 message="$(git log -1 --format=%B "$commit")"
                 header="${message%%$'\n'*}"
-                if [[ "$header" =~ ^[[:alnum:]_-]+\([^)]*\)?\!: ]] || grep -Eiq '(^|[[:space:]])BREAKING[- ]CHANGE:' <<< "$message"; then
+                if [[ "$header" =~ ^[[:alnum:]_-]+(\([^)]*\))?!: ]] || grep -Eiq '(^|[[:space:]])BREAKING[- ]CHANGE:' <<< "$message"; then
                   bump=major
                   break
                 elif [[ "$header" =~ ^feat(\([^)]*\))?: ]] && [[ "$bump" != major ]]; then

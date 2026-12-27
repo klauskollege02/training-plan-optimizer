@@ -133,7 +133,6 @@ The workflow builds and publishes images; rollout is handled by the existing dep
 
 ## Not decided yet
 
-- Persistent data storage and backup/restore strategy.
 - Image retention and release policy.
 - Details of the existing ingress, DNS, TLS, and image-update setup.
 

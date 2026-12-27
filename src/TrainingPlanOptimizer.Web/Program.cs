@@ -43,6 +43,22 @@ app.MapGet("/version", () => Results.Ok(new { version }));
 app.MapHealthChecks("/health");
 
 var api = app.MapGroup("/api");
+
+api.MapGet("/backup", async (IPlanStore store, CancellationToken token) =>
+    Results.File(await store.ExportAsync(token), "application/json", "training-plan-backup.json"));
+
+api.MapPut("/backup", async (HttpRequest request, IPlanStore store, CancellationToken token) =>
+{
+    try
+    {
+        await store.RestoreAsync(request.Body, token);
+        return Results.NoContent();
+    }
+    catch (InvalidDataException exception)
+    {
+        return Results.BadRequest(Problem($"Backup rejected: {exception.Message}"));
+    }
+});
 api.MapGet("/catalog", (string? search, string? muscleId, ExerciseCatalog catalog) =>
 {
     var entries = catalog.Entries.AsEnumerable();

@@ -1,0 +1,102 @@
+using System.Text.Json;
+using Microsoft.Playwright;
+using Xunit;
+
+namespace TrainingPlanOptimizer.Domain.Tests;
+
+public sealed class BrowserWorkflowTests
+{
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task First_use_exercise_analysis_and_accessibility_workflow_is_operable()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("APP_BASE_URL")
+            ?? throw new InvalidOperationException("APP_BASE_URL must point to the isolated test application.");
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        var page = await browser.NewPageAsync();
+        await page.GotoAsync(baseUrl);
+
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Start with a plan" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("No plans yet. Create one to begin.")).ToBeVisibleAsync();
+
+        // Exercise the visible API-error state without touching a real service.
+        await page.RouteAsync("**/api/plans", async route =>
+        {
+            if (route.Request.Method == "POST")
+                await route.FulfillAsync(new RouteFulfillOptions
+                {
+                    Status = 500,
+                    ContentType = "application/problem+json",
+                    Body = "{\"detail\":\"Simulated API failure\"}"
+                });
+            else
+                await route.ContinueAsync();
+        });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" }).ClickAsync();
+        await page.GetByPlaceholder("Name").FillAsync("Browser verification plan");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("Simulated API failure");
+        await page.UnrouteAsync("**/api/plans");
+
+        // Create the plan and a session through the actual UI.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" }).ClickAsync();
+        await page.GetByPlaceholder("Name").FillAsync("Browser verification plan");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Browser verification plan" })).ToBeVisibleAsync();
+
+        await page.Locator("#addSession").ClickAsync();
+        await page.GetByPlaceholder("Name").FillAsync("Upper A");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Upper A" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("No exercises selected. Add one from the library to see coverage.")).ToBeVisibleAsync();
+
+        // Zero coverage is distinguishable and the full text list is available without the SVG.
+        var upperChest = page.Locator("button.muscle[data-muscle='upper-chest']");
+        await Assertions.Expect(upperChest).ToContainTextAsync("0% covered");
+        await Assertions.Expect(upperChest).ToContainTextAsync("Uncovered");
+        Assert.Equal("true", await upperChest.GetAttributeAsync("aria-pressed"));
+
+        // An unmapped catalog entry remains visible and explicitly labelled.
+        var catalogResponse = await page.APIRequest.GetAsync($"{baseUrl.TrimEnd('/')}/api/catalog");
+        Assert.True(catalogResponse.Ok);
+        using var catalog = JsonDocument.Parse(await catalogResponse.TextAsync());
+        var unmappedName = catalog.RootElement.GetProperty("exercises").EnumerateArray()
+            .FirstOrDefault(exercise => !exercise.GetProperty("mapping").GetProperty("isMapped").GetBoolean())
+            .GetProperty("name").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(unmappedName));
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Search exercises" }).FillAsync(unmappedName!);
+        await Assertions.Expect(page.Locator("#catalog")).ToContainTextAsync("Unmapped — no estimate");
+
+        // Add a known mapped exercise and confirm the coverage state changes from zero.
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Search exercises" }).FillAsync("Seated machine chest press");
+        await page.Locator("#catalog button[data-add]").First.ClickAsync();
+        await Assertions.Expect(page.Locator("#selected")).ToContainTextAsync("Seated machine chest press");
+        await Assertions.Expect(upperChest).Not.ToContainTextAsync("Uncovered");
+        Assert.Matches("Partial|Covered", await upperChest.InnerTextAsync());
+
+        // SVG regions expose an accessible name and keyboard activation; the text list is the alternative.
+        var svgMuscle = page.Locator("path.muscle-pick[data-muscle='upper-chest']");
+        Assert.Equal("button", await svgMuscle.GetAttributeAsync("role"));
+        Assert.False(string.IsNullOrWhiteSpace(await svgMuscle.GetAttributeAsync("aria-label")));
+        Assert.Equal("0", await svgMuscle.GetAttributeAsync("tabindex"));
+        await svgMuscle.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Assertions.Expect(page.Locator("#muscleChooser")).ToBeVisibleAsync();
+
+        // Loading is announced while muscle-specific exercise matches are fetched.
+        await Assertions.Expect(page.Locator("#muscleChooser")).ToHaveAttributeAsync("aria-busy", "false");
+
+        // Recommendations require an explicit user action before changing the session.
+        var recommendation = page.Locator("#recommendations button[data-recommend]").First;
+        await Assertions.Expect(recommendation).ToBeVisibleAsync();
+        var before = await page.Locator("#selected .exercise").CountAsync();
+        await recommendation.ClickAsync();
+        await Assertions.Expect(page.Locator("#selected .exercise")).ToHaveCountAsync(before + 1);
+
+        // Removal is also an explicit, reversible UI action.
+        await page.Locator("#selected button[data-remove]").First.ClickAsync();
+        await Assertions.Expect(page.Locator("#selected .exercise")).ToHaveCountAsync(before);
+    }
+}

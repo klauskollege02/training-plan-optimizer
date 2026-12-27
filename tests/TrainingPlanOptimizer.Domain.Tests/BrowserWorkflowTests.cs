@@ -161,7 +161,7 @@ public sealed class BrowserWorkflowTests
                     Status = 200,
                     ContentType = "application/json",
                     Headers = new Dictionary<string, string> { ["Content-Disposition"] = "attachment; filename=training-plan-backup.json" },
-                    Body = "{\\"schemaVersion\\":1,\\"plans\\":[]}"
+                    Body = "{\"schemaVersion\":1,\"plans\":[]}"
                 });
                 return;
             }
@@ -180,7 +180,7 @@ public sealed class BrowserWorkflowTests
                 {
                     Status = 400,
                     ContentType = "application/problem+json",
-                    Body = "{\\"detail\\":\\"Backup rejected: unsupported schema version.\\"}"
+                    Body = "{\"detail\":\"Backup rejected: unsupported schema version.\"}"
                 });
                 return;
             }
@@ -213,7 +213,7 @@ public sealed class BrowserWorkflowTests
         {
             Name = "training-plan-backup.json",
             MimeType = "application/json",
-            Buffer = System.Text.Encoding.UTF8.GetBytes("{\\"schemaVersion\\":1,\\"plans\\":[]}")
+            Buffer = System.Text.Encoding.UTF8.GetBytes("{\"schemaVersion\":1,\"plans\":[]}")
         });
 
         // A dismissed confirmation must not issue a restore request.
@@ -228,7 +228,7 @@ public sealed class BrowserWorkflowTests
         {
             Name = "invalid.json",
             MimeType = "application/json",
-            Buffer = System.Text.Encoding.UTF8.GetBytes("{\\"invalid\\":true}")
+            Buffer = System.Text.Encoding.UTF8.GetBytes("{\"invalid\":true}")
         });
         await key.FillAsync("correct-key");
         page.Dialog += (_, dialog) => _ = dialog.AcceptAsync();
@@ -242,7 +242,7 @@ public sealed class BrowserWorkflowTests
         {
             Name = "training-plan-backup.json",
             MimeType = "application/json",
-            Buffer = System.Text.Encoding.UTF8.GetBytes("{\\"schemaVersion\\":1,\\"plans\\":[]}")
+            Buffer = System.Text.Encoding.UTF8.GetBytes("{\"schemaVersion\":1,\"plans\":[]}")
         });
         await key.FillAsync("correct-key");
         await page.GetByRole(AriaRole.Button, new() { Name = "Restore selected backup" }).ClickAsync();

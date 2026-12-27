@@ -1,8 +1,11 @@
 using System.Reflection;
+using TrainingPlanOptimizer.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHealthChecks();
+builder.Services.AddSingleton(_ => new JsonTrainingPlanStore(
+    builder.Configuration["TRAINING_PLAN_DATA_PATH"] ?? "/data/training-plan.json"));
 
 var app = builder.Build();
 var version = Assembly.GetEntryAssembly()?

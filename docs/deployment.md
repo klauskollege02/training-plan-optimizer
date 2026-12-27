@@ -75,21 +75,22 @@ The GitHub repository is public, but that does not require the container package
 
 The initial ASP.NET Core sample lives in `src/TrainingPlanOptimizer.Web`. It exposes:
 
-- `/` — a one-line plain-text response containing the application name and embedded informational version (for example, `Training Plan Optimizer v1.2.3`).
+- `/` — the interactive plan editor and same-origin API client.
 - `/health` — an HTTP health endpoint suitable for a container or Kubernetes probe.
+- `/version` — JSON containing the embedded informational application version.
 
 The version is set at container build time from the Git tag for releases, or from a development SemVer plus the source commit for builds from `main`. The project file supplies `0.1.0` as the local-build fallback. The SDK's informational version also includes source revision metadata when available.
 
 The container listens on port `8080`. It uses a multi-stage .NET 10 build and runs the published app as the non-root application user supplied by the official ASP.NET runtime image.
 
-For a local smoke test from the repository root:
+For a local container smoke test from the repository root:
 
 ```sh
 docker build -f src/TrainingPlanOptimizer.Web/Dockerfile -t training-plan-optimizer:local .
-docker run --rm -p 127.0.0.1:8080:8080 training-plan-optimizer:local
+bash scripts/container-smoke-test.sh training-plan-optimizer:local
 ```
 
-Then check `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/health`.
+The smoke test starts the built image on an ephemeral localhost port with an isolated writable data directory. It verifies `/health`, `/version`, the interactive editor at `/`, and a representative same-origin API flow that creates a plan and session, adds a catalog exercise, and reads non-zero session coverage. It removes the container and temporary data on success or failure. The GitHub Actions container workflow runs this test against the image it just built for both pull requests and pushes to `main`; it does not use production secrets or contact the live deployment.
 
 ## Persistent application data
 

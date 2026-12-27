@@ -92,7 +92,7 @@ public sealed class ApplicationApiTests
         Assert.Contains("data-muscle", html);
         Assert.Contains("muscleChooser", html);
         Assert.Contains("aria-pressed", html);
-        Assert.Contains("Find exercises for", html);\n        Assert.Contains("data-muscle", html);\n        Assert.Contains("muscleChooser", html);\n        Assert.Contains("aria-pressed", html);\n        Assert.Contains("Find exercises for", html);
+        Assert.Contains("Find exercises for", html);
     }
 
 

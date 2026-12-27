@@ -86,6 +86,15 @@ api.MapGet("/catalog/{exerciseId}", (string exerciseId, ExerciseCatalog catalog)
     return entry is null ? Results.NotFound() : Results.Ok(ToCatalogDto(entry));
 });
 
+api.MapGet("/workspace", async (IPlanStore store, ExerciseCatalog catalog, CancellationToken token) =>
+{
+    var initialPlan = new StoredPlan(Guid.NewGuid().ToString("N"), "My training plan",
+        MuscleCatalog.Version, catalog.DatasetVersion,
+        [new StoredSession(Guid.NewGuid().ToString("N"), "Session 1", [])], []);
+    var plan = await store.GetOrCreateFirstPlanAsync(initialPlan, token);
+    return Results.Ok(ToPlanDto(plan));
+});
+
 api.MapGet("/plans", async (IPlanStore store, CancellationToken token) =>
     Results.Ok((await store.ListAsync(token)).Select(ToPlanDto)));
 

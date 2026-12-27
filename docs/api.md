@@ -22,7 +22,8 @@ Session reordering requires every current session ID exactly once. Exercise sele
 
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/api/catalog?search=...` | Browse or search curated exercises |\n| GET | `/api/catalog?muscleId=...` | Find mapped exercises that contribute to one taxonomy muscle |
+| GET | `/api/catalog?search=...` | Browse or search curated exercises |
+| GET | `/api/catalog?muscleId=...` | Find mapped exercises that contribute to one taxonomy muscle |
 | GET | `/api/catalog/{exerciseId}` | Inspect an exercise and its contribution mapping |
 | POST | `/api/plans/{planId}/sessions/{sessionId}/exercises/{exerciseId}` | Add a catalog exercise to a session |
 | DELETE | `/api/plans/{planId}/sessions/{sessionId}/exercises/{exerciseId}` | Remove a selection |

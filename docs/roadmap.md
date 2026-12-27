@@ -1,35 +1,56 @@
 # Product roadmap
 
-The MVP is a self-managed, single-user strength-training plan optimizer. It analyzes an existing plan's per-session muscle coverage and recommends a small, explainable set of complementary exercises. It does not prescribe sets, reps, load, effort, recovery, or generate a complete plan.
+The MVP is a self-managed, single-user strength-training plan optimizer. It analyzes per-session muscle coverage and recommends a small, explainable set of complementary exercises. It does not prescribe sets, reps, load, effort, recovery, or training volume.
+
+## Product direction
+
+**Single-plan-first UX.** The application should open directly into one working plan and its sessions. Do not expose a plan dashboard, plan library, prominent plan selector, archive, duplicate, or plan-switching workflow. If no plan exists, initialize a sensible default workspace so the user can start adding exercises immediately.
+
+This is a UX decision, not a data-model migration: retain multi-plan persistence and API compatibility, and preserve legacy plans. Revisit multi-plan UX only if actual user feedback demonstrates a need.
+
+Backup and restore remain available for data safety, but are secondary maintenance actions. They must not compete visually with the exercise/session/coverage workflow.
 
 ## Milestones
 
 ### M0 — Product and domain decisions (complete)
-- Product scope, user workflows, per-session additive coverage, unique exercise selection, and curated contribution-estimate policy are documented.
+- Product scope, per-session additive coverage, unique exercise selection, and curated contribution-estimate policy are documented.
 
-### M1 — Working domain core
-- Implement validated plan/session/exercise/muscle concepts in .NET.
-- Ship a versioned, curated muscle taxonomy and a deliberately small exercise catalog with rationale and unmapped-state handling.
-- Implement deterministic per-session coverage aggregation with a 1.0 cap and comprehensive tests.
-- Implement explainable complementary-exercise ranking against uncovered/partially covered muscles.
+### M1 — Working domain core (complete)
+- Validated plan/session/exercise/muscle concepts, curated taxonomy/catalog, deterministic coverage, and explainable complementary-exercise ranking.
 
-### M2 — Usable application
-- Persist the single user's plans and sessions.
-- Expose plan/session/exercise-library workflows through a small application API.
-- Deliver a responsive interface for plan editing, exercise selection, coverage visualization (front/back plus accessible text), and recommendation review/addition.
+### M2 — Usable application (complete)
+- Persist plans and sessions; expose API workflows; deliver responsive editing, exercise selection, coverage visualization, and recommendation review/addition.
 
 ### M3 — Operational readiness (complete)
-- Add backup/restore and migration guidance for local data.
-- Add end-to-end/browser/container smoke tests and validate the CI image-publication workflow.
-- Refine accessibility, error handling, and release documentation.
+- Backup/restore API and migration guidance.
+- End-to-end/browser/container smoke tests and automated release evidence.
+- Accessibility, error handling, and release documentation.
 
-### M4 — Post-MVP usability
-- #40: Add an in-app backup and restore workflow using the existing authenticated backup API, with explicit replacement confirmation and accessible feedback.
+### M4 — UX-first single-plan experience (active)
+Deliver in dependency order, one issue at a time:
+- #42: Remove first-use plan setup with an automatic single-plan workspace.
+- #43: Simplify navigation around one active training plan.
+- #44: Move backup and restore into discreet advanced settings.
+- #45: Refine session, exercise discovery, and coverage information hierarchy.
+- #46: Polish session navigation and small-screen interaction patterns.
+
+## UX quality bar
+
+Every UI change must be evaluated from the user's point of view, not only from implementation convenience:
+- Reduce steps, decisions, and cognitive load in the primary workflow.
+- Make the next useful action obvious; avoid setup gates and empty-state dead ends.
+- Establish a clear hierarchy: sessions and selected exercises first, then coverage and useful recommendations; occasional maintenance features stay secondary.
+- Design and test desktop and narrow mobile layouts, keyboard navigation, focus, accessible names/states, and screen-reader feedback.
+- Give loading, empty, no-results, success, and error states distinct, actionable treatments.
+- Prefer coherent end-to-end flows over isolated controls or cosmetic tweaks.
+- Use Playwright browser tests for interaction regressions and visual evidence where practical. CI evidence is valuable, but does not substitute for the user's own real-browser inspection when that access path becomes available.
+- Preserve existing user data and API compatibility unless a separately justified migration is approved.
 
 ## Delivery rules
 
 - Complete one issue at a time in dependency order; keep the permanent dispatcher issue open.
-- Prefer small vertical slices with tests over broad scaffolding.
-- Contribution values are planning estimates, not measured activation. Never promote illustrative fixture values as authoritative data; curated entries require a movement variant, rationale, provenance, reviewer, and revision date.
-- Do not add performance tracking or training-dose prescriptions. The current public deployment is the delivery environment, not a reason to expand product scope.
-- Keep at most 10 open issues total, including the dispatcher.
+- At most 10 open issues total, including the dispatcher.
+- Prefer small, complete vertical slices with tests and documentation.
+- Treat UX as the primary product quality criterion for M4; challenge unnecessary UI, not just improve its styling.
+- Contribution values are planning estimates, not measured activation. Curated entries require movement variant, rationale, provenance, reviewer, and revision date.
+- Do not add performance tracking or training-dose prescriptions.

@@ -56,7 +56,7 @@ GitHub Actions uses `.github/workflows/container.yml`:
     ```
 
     Update the version pattern when the app's development version line changes. For stable releases, use a separate `ImagePolicy` with a SemVer range such as `>=0.1.0`, which excludes prereleases. The Flux `ImageRepository` needs registry credentials with read access to the private GHCR package. An `ImagePolicy` selects a tag; Flux image automation (or an image-policy marker in the workload manifest) must also be configured to write that tag into the deployment. The cluster-side Flux objects are maintained in the deployment repository, not this application repository.
-9. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
+11. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
 
 To publish a release after merging changes to `main`:
 

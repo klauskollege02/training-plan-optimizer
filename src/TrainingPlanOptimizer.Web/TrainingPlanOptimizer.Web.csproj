@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../TrainingPlanOptimizer.Domain/TrainingPlanOptimizer.Domain.csproj" />
+    <ProjectReference Include="../TrainingPlanOptimizer.Persistence/TrainingPlanOptimizer.Persistence.csproj" />
   </ItemGroup>
 </Project>

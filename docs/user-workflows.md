@@ -6,7 +6,7 @@ This document specifies the MVP workflows for analyzing an existing strength-tra
 
 1. On first use, the optimizer initializes a default plan ("My training plan") with a first session ("Session 1") and opens it directly. No plan naming or setup action is required.
 2. On later visits, the optimizer opens the first existing plan in stored order and its first session. This deterministic choice is the active workspace; the normal interface does not offer plan switching.
-3. The user navigates between sessions and can add, rename, reorder, or remove them. Existing multi-plan data is preserved: no plan is deleted, merged, or rewritten, and the multi-plan persistence/API contracts remain available for backward compatibility. Legacy plans after the first remain stored but are not exposed in the primary interface.
+3. The user adds or renames sessions and switches between them using the primary session navigation. Existing multi-plan data is preserved: no plan is deleted, merged, or rewritten, and the multi-plan persistence/API contracts remain available for backward compatibility. Legacy plans after the first remain stored but are not exposed in the primary interface.
 4. Removing a session removes its exercise selections from that plan. It does not delete the corresponding exercises from the shared exercise library.
 5. The user selects a session from the primary session navigation to inspect or edit it.
 

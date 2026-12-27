@@ -282,7 +282,27 @@ public sealed class BrowserWorkflowTests
         });
 
         await page.GotoAsync(baseUrl);
+        var settings = page.Locator("details.backup-settings");
+        var disclosure = page.Locator("details.backup-settings > summary");
+        await Assertions.Expect(disclosure).ToBeVisibleAsync();
+        Assert.False(await settings.EvaluateAsync<bool>("element => element.open"));
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Backup and restore" })).ToBeHiddenAsync();
+        await Assertions.Expect(page.GetByLabel("Backup key")).ToBeHiddenAsync();
+        await Assertions.Expect(page.GetByLabel("Backup file to restore")).ToBeHiddenAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Download backup" })).ToBeHiddenAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Restore selected backup" })).ToBeHiddenAsync();
+
+        // The native disclosure is keyboard-operable and exposes its expanded state.
+        await disclosure.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        Assert.True(await settings.EvaluateAsync<bool>("element => element.open"));
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Backup and restore" })).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Space");
+        Assert.False(await settings.EvaluateAsync<bool>("element => element.open"));
+        await Assertions.Expect(page.GetByLabel("Backup key")).ToBeHiddenAsync();
+        await disclosure.ClickAsync();
+        Assert.True(await settings.EvaluateAsync<bool>("element => element.open"));
+
         var key = page.GetByLabel("Backup key");
 
         // Incorrect credentials produce actionable feedback and are cleared from the field.

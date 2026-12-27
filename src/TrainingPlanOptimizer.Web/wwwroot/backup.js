@@ -1,10 +1,10 @@
 (() => {
   const style = document.createElement("style");
-  style.textContent = ".backup-panel{margin:0 0 18px}.backup-fields{display:grid;gap:6px;margin:12px 0}.backup-fields input[type=password],.backup-fields input[type=file]{width:100%;max-width:520px;padding:10px;border:1px solid var(--line);border-radius:8px;background:white}.backup-actions{display:flex;flex-wrap:wrap;gap:8px}.backup-actions button:disabled{opacity:.55;cursor:not-allowed}#backupStatus{min-height:1.2em;margin-bottom:0}";
+  style.textContent = ".backup-settings{margin:22px 0 0;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}.backup-settings>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;cursor:pointer;list-style-position:inside;color:#42564b;font-weight:700}.backup-settings>summary::marker{color:var(--green)}.backup-settings>summary small{color:var(--muted);font-size:12px;font-weight:500}.backup-settings>summary:focus-visible{outline:3px solid #78a98e;outline-offset:-3px}.backup-settings[open]>summary{border-bottom:1px solid var(--line)}.backup-panel{padding:18px}.backup-panel .head{margin-bottom:8px}.backup-fields{display:grid;gap:6px;margin:12px 0}.backup-fields input[type=password],.backup-fields input[type=file]{width:100%;max-width:520px;padding:10px;border:1px solid var(--line);border-radius:8px;background:white}.backup-actions{display:flex;flex-wrap:wrap;gap:8px}.backup-actions button:disabled{opacity:.55;cursor:not-allowed}#backupStatus{min-height:1.2em;margin-bottom:0}@media(max-width:600px){.backup-settings{margin-top:16px}.backup-settings>summary{align-items:flex-start;flex-direction:column;gap:3px;padding:13px 14px}.backup-panel{padding:14px}.backup-actions{display:grid;grid-template-columns:1fr}.backup-actions button{width:100%}}";
   document.head.appendChild(style);
 
   const panel = document.createElement("section");
-  panel.className = "card backup-panel";
+  panel.className = "backup-panel";
   panel.setAttribute("aria-labelledby", "backupHeading");
   panel.innerHTML = `
     <div class="head"><div><h3 id="backupHeading">Backup and restore</h3>
@@ -25,9 +25,12 @@
       <button class="btn" id="restoreBackup" type="button" disabled>Restore selected backup</button>
     </div>
     <p id="backupStatus" class="muted" role="status" aria-live="polite"></p>`;
-  const intro = document.querySelector(".intro");
-  const notice = document.getElementById("notice");
-  (notice?.parentNode || intro.parentNode).insertBefore(panel, notice || intro.nextSibling);
+  const settings = document.createElement("details");
+  settings.className = "backup-settings";
+  settings.innerHTML = '<summary><span>Data &amp; backup</span><small>Export or restore a copy of your plans</small></summary>';
+  settings.appendChild(panel);
+  const workspace = document.getElementById("layout");
+  workspace.after(settings);
 
   const keyInput = panel.querySelector("#backupKey");
   const fileInput = panel.querySelector("#backupFile");

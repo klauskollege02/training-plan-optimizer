@@ -9,6 +9,7 @@ A strength and hypertrophy tool that analyzes the muscle distribution of an exis
 - [Recommendation strategy](docs/recommendations.md)
 - [Core user workflows](docs/user-workflows.md)
 - [Deployment model and live preview](docs/deployment.md)
+- [Local persistence and backups](docs/persistence.md)
 - [Decision records](docs/decisions/)
 
 ## Sample application

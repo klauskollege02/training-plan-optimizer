@@ -37,7 +37,9 @@ app.Use(async (context, next) =>
     }
 });
 
-app.MapGet("/", () => Results.Text($"Training Plan Optimizer v{version}"));
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.MapGet("/version", () => Results.Ok(new { version }));
 app.MapHealthChecks("/health");
 
 var api = app.MapGroup("/api");

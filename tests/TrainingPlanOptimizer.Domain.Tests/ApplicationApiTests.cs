@@ -78,6 +78,20 @@ public sealed class ApplicationApiTests
     }
 
     [Fact]
+    public async Task Home_page_serves_the_interactive_plan_editor()
+    {
+        using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+        var response = await client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Training Plan Optimizer", html);
+        Assert.Contains("Muscle coverage", html);
+        Assert.Contains("Complementary exercises", html);
+    }
+
+    [Fact]
     public async Task Invalid_plan_names_are_rejected_with_a_client_error()
     {
         var dataDirectory = Path.Combine(Path.GetTempPath(), "training-plan-api-tests", Guid.NewGuid().ToString("N"));

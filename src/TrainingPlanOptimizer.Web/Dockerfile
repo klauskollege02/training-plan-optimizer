@@ -1,12 +1,13 @@
 # Build and publish the application.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG APP_VERSION=0.1.0
 WORKDIR /src
 COPY ["src/TrainingPlanOptimizer.Web/TrainingPlanOptimizer.Web.csproj", "src/TrainingPlanOptimizer.Web/"]
 COPY ["src/TrainingPlanOptimizer.Domain/TrainingPlanOptimizer.Domain.csproj", "src/TrainingPlanOptimizer.Domain/"]
 RUN dotnet restore "src/TrainingPlanOptimizer.Web/TrainingPlanOptimizer.Web.csproj"
 COPY . .
 WORKDIR /src/src/TrainingPlanOptimizer.Web
-RUN dotnet publish "TrainingPlanOptimizer.Web.csproj" -c Release -o /app/publish --no-restore
+RUN dotnet publish "TrainingPlanOptimizer.Web.csproj" -c Release -o /app/publish --no-restore -p:Version=${APP_VERSION}
 
 # Run the published application on the ASP.NET Core runtime image.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final

@@ -93,6 +93,19 @@ public sealed class ApplicationApiTests
         Assert.Contains("muscleChooser", html);
         Assert.Contains("aria-pressed", html);
         Assert.Contains("Find exercises for", html);
+        Assert.Contains("Front anatomy", html);
+        Assert.Contains("Back anatomy", html);
+        Assert.Contains("coverage-legend", html);
+        Assert.Contains("view-switch", html);
+        Assert.Contains("data-side", html);
+        Assert.Contains("muscle-pick", html);
+        Assert.Contains("upper-chest", html);
+        Assert.Contains("lower-chest", html);
+        Assert.Contains("spinal-erectors", html);
+        Assert.Contains("abductors", html);
+        Assert.Contains("adductors", html);
+        Assert.DoesNotContain("<circle class=\\"muscle-pick", html);
+
     }
 
 

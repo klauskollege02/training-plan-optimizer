@@ -41,6 +41,8 @@ Recommendation responses include rank, marginal gain, and each applied contribut
 | GET | `/api/backup` | Download the complete current plan store as `training-plan-backup.json` |
 | PUT | `/api/backup` | Validate and atomically replace the current plan store from a JSON backup |
 
+Both backup routes require `Authorization: Bearer <BackupKey>`. Configure a long random secret using the `BackupKey` application setting (environment variable `BackupKey`); when it is missing, backup access is disabled. Compare the secret out of band and never commit it to the repository. Use HTTPS.
+
 Backups use the store's JSON document format and include its `schemaVersion`, plans, ordered sessions, exercise selections, and user mapping overrides. Restore accepts only the currently supported schema version; it does not silently migrate an older backup or accept a newer one. A malformed, empty, unsupported, or invalid backup returns `400 Bad Request` and leaves the existing store unchanged. A successful restore replaces the complete plan collection.
 
 Treat backups as sensitive user data. Download them over a trusted connection and store them somewhere separate from the application volume. Restore is intended for a single application instance; do not run concurrent instances against the same data directory.

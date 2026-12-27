@@ -95,7 +95,35 @@ Then check `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/health`.
 
 The application registers a local JSON plan store. By default it writes `plans.json` under the current user's local application-data directory (in the container, the runtime user's home data directory). Set the `DataDirectory` application configuration key (for example, environment variable `DataDirectory=/var/lib/training-plan-optimizer`) to select a durable location, and mount that directory from persistent local storage in the runtime environment. Without a persistent mount, container replacement may discard plans.
 
-The store uses a versioned document, sequential schema migrations, serialized in-process writes, and temporary-file replacement. Curated catalog revisions are stored as references; user mapping overrides are stored separately and do not modify curated defaults. The initial implementation is intended for one application instance and a small single-user dataset. Backups and restore procedures remain M3 work.
+The store uses a versioned document, sequential schema migrations, serialized in-process writes, and temporary-file replacement. Curated catalog revisions are stored as references; user mapping overrides are stored separately and do not modify curated defaults. The initial implementation is intended for one application instance and a small single-user dataset.
+
+### Backup and restore
+
+Set a long, randomly generated `BackupKey` application setting (environment variable `BackupKey`) in the deployment's secret manager. The backup endpoints are disabled unless this secret is configured, and require it as a bearer token. Do not put the key in this repository or in shell history.
+
+Download a backup over HTTPS and save it outside the application's persistent volume:
+
+```sh
+curl --fail --silent --show-error \
+  -H "Authorization: Bearer $BACKUP_KEY" \
+  https://gym.michaelkaesdorf.com/api/backup \
+  --output training-plan-backup.json
+```
+
+Before restoring, keep a separate copy of the current backup. Restore replaces the entire plan collection, so first verify the target instance and the backup file:
+
+```sh
+curl --fail --silent --show-error \
+  -X PUT \
+  -H "Authorization: Bearer $BACKUP_KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @training-plan-backup.json \
+  https://gym.michaelkaesdorf.com/api/backup
+```
+
+A restore is accepted only when the JSON document declares the currently supported schema version and every plan passes validation. Validation completes before atomic file replacement; invalid, empty, or unsupported backups leave the existing file untouched. Restore does not perform schema migrations. To restore an older backup, first open it with the matching application version and create a fresh backup.
+
+Use a weekly backup cadence and take an additional backup before application upgrades or manual data changes. After restore, verify the plan list and representative sessions in the application. This is a single-user, single-instance store; do not run concurrent app instances against the same data directory.
 
 ## Container image retrieval
 
@@ -105,7 +133,6 @@ The workflow builds and publishes images; rollout is handled by the existing dep
 
 ## Not decided yet
 
-- Persistent data storage and backup/restore strategy.
 - Image retention and release policy.
 - Details of the existing ingress, DNS, TLS, and image-update setup.
 

@@ -102,7 +102,7 @@ public sealed class BrowserWorkflowTests
             await Task.Delay(300);
             await route.ContinueAsync();
         });
-        var svgMuscle = page.Locator("path.muscle-pick[data-muscle='upper-chest']");
+        var svgMuscle = page.Locator("path.muscle-pick[data-muscle='upper-chest']").First;
         Assert.Equal("button", await svgMuscle.GetAttributeAsync("role"));
         Assert.False(string.IsNullOrWhiteSpace(await svgMuscle.GetAttributeAsync("aria-label")));
         Assert.Equal("0", await svgMuscle.GetAttributeAsync("tabindex"));

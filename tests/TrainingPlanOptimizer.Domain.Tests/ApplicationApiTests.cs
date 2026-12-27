@@ -131,13 +131,16 @@ public sealed class ApplicationApiTests
             sessionResponse.EnsureSuccessStatusCode();
             using var sessionJson = JsonDocument.Parse(await sessionResponse.Content.ReadAsStringAsync());
             var sessionId = sessionJson.RootElement.GetProperty("id").GetString()!;
+            var secondPlan = await client.PostAsJsonAsync("/api/plans", new { name = "Another legacy plan" });
+            secondPlan.EnsureSuccessStatusCode();
 
             var workspace = await client.GetFromJsonAsync<JsonElement>("/api/workspace");
             Assert.Equal(planId, workspace.GetProperty("id").GetString());
             Assert.Equal("My existing plan", workspace.GetProperty("name").GetString());
             Assert.Equal(sessionId, workspace.GetProperty("sessions")[0].GetProperty("id").GetString());
             var plans = await client.GetFromJsonAsync<JsonElement[]>("/api/plans");
-            Assert.Single(plans!);
+            Assert.Equal(2, plans!.Length);
+            Assert.Equal("Another legacy plan", plans[1].GetProperty("name").GetString());
         }
         finally
         {

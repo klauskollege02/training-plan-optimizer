@@ -26,6 +26,8 @@ public sealed record StoredMuscleContribution(string MuscleId, decimal Value);
 
 public interface IPlanStore
 {
+    Task<byte[]> ExportAsync(CancellationToken cancellationToken = default);
+    Task RestoreAsync(Stream backup, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<StoredPlan>> ListAsync(CancellationToken cancellationToken = default);
     Task<StoredPlan?> GetAsync(string id, CancellationToken cancellationToken = default);
     Task SaveAsync(StoredPlan plan, CancellationToken cancellationToken = default);

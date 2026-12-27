@@ -56,13 +56,11 @@ public sealed class BrowserWorkflowTests
         var upperChest = page.Locator("button.muscle[data-muscle='upper-chest']");
         await Assertions.Expect(upperChest).ToContainTextAsync("0% covered");
         await Assertions.Expect(upperChest).ToContainTextAsync("Uncovered");
-        Assert.Equal("true", await upperChest.GetAttributeAsync("aria-pressed"));
+        Assert.Equal("false", await upperChest.GetAttributeAsync("aria-pressed"));
 
         // An unmapped catalog entry remains visible and explicitly labelled.
-        var catalogResponse = await page.APIRequest.GetAsync($"{baseUrl.TrimEnd('/')}/api/catalog");
-        Assert.True(catalogResponse.Ok);
-        using var catalog = JsonDocument.Parse(await catalogResponse.TextAsync());
-        var unmappedName = catalog.RootElement.GetProperty("exercises").EnumerateArray()
+        var catalogData = await page.EvaluateAsync<JsonElement>("async () => await (await fetch('/api/catalog')).json()");
+        var unmappedName = catalogData.GetProperty("exercises").EnumerateArray()
             .FirstOrDefault(exercise => !exercise.GetProperty("mapping").GetProperty("isMapped").GetBoolean())
             .GetProperty("name").GetString();
         Assert.False(string.IsNullOrWhiteSpace(unmappedName));
@@ -77,6 +75,11 @@ public sealed class BrowserWorkflowTests
         Assert.Matches("Partial|Covered", await upperChest.InnerTextAsync());
 
         // SVG regions expose an accessible name and keyboard activation; the text list is the alternative.
+        await page.RouteAsync("**/api/catalog?muscleId=*", async route =>
+        {
+            await Task.Delay(300);
+            await route.ContinueAsync();
+        });
         var svgMuscle = page.Locator("path.muscle-pick[data-muscle='upper-chest']");
         Assert.Equal("button", await svgMuscle.GetAttributeAsync("role"));
         Assert.False(string.IsNullOrWhiteSpace(await svgMuscle.GetAttributeAsync("aria-label")));
@@ -86,7 +89,10 @@ public sealed class BrowserWorkflowTests
         await Assertions.Expect(page.Locator("#muscleChooser")).ToBeVisibleAsync();
 
         // Loading is announced while muscle-specific exercise matches are fetched.
+        await Assertions.Expect(page.Locator("#muscleChooser")).ToHaveAttributeAsync("aria-busy", "true");
+        await Assertions.Expect(page.Locator("#muscleChooser")).ToContainTextAsync("Finding suitable exercises");
         await Assertions.Expect(page.Locator("#muscleChooser")).ToHaveAttributeAsync("aria-busy", "false");
+        await page.UnrouteAsync("**/api/catalog?muscleId=*");
 
         // Recommendations require an explicit user action before changing the session.
         var recommendation = page.Locator("#recommendations button[data-recommend]").First;

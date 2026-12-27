@@ -69,11 +69,21 @@ public sealed class BrowserWorkflowTests
         await Assertions.Expect(page.Locator("#catalog")).ToContainTextAsync("Unmapped — no estimate");
 
         // Add a known mapped exercise and confirm the coverage state changes from zero.
-        await page.GetByRole(AriaRole.Textbox, new() { Name = "Search exercises" }).FillAsync("Seated machine chest press");
+        await page.Locator("#search").FillAsync("Seated machine chest press");
         await page.Locator("#catalog button[data-add]").First.ClickAsync();
         await Assertions.Expect(page.Locator("#selected")).ToContainTextAsync("Seated machine chest press");
         await Assertions.Expect(upperChest).Not.ToContainTextAsync("Uncovered");
-        Assert.Matches("Partial|Covered", await upperChest.InnerTextAsync());
+        await Assertions.Expect(upperChest).ToContainTextAsync("Partial");
+
+        // Add the remaining curated chest movements to exercise the fully covered state.
+        await page.Locator("#search").FillAsync("Barbell bench press");
+        await page.Locator("#catalog button[data-add]").First.ClickAsync();
+        await Assertions.Expect(page.Locator("#selected")).ToContainTextAsync("Barbell bench press");
+        await page.Locator("#search").FillAsync("Incline dumbbell press");
+        await page.Locator("#catalog button[data-add]").First.ClickAsync();
+        await Assertions.Expect(page.Locator("#selected")).ToContainTextAsync("Incline dumbbell press");
+        await Assertions.Expect(upperChest).ToContainTextAsync("100% covered");
+        await Assertions.Expect(upperChest).ToContainTextAsync("Covered");
 
         // SVG regions expose an accessible name and keyboard activation; the text list is the alternative.
         await page.RouteAsync("**/api/catalog?muscleId=*", async route =>

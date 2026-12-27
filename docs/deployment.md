@@ -35,8 +35,8 @@ GitHub Actions uses `.github/workflows/container.yml`:
 
    The major/minor aliases move as newer compatible releases are published. Use the exact `1.2.3` tag for deployments and rollbacks; avoid floating aliases in manifests.
 8. The workflow currently targets `linux/amd64`.
-9. On pushes to `main`, the workflow also publishes a Docker-safe SemVer prerelease tag such as `0.1.0-dev.42`, a moving `dev` alias, and the immutable SHA tag. The prerelease tag deliberately omits SemVer build metadata (the app's informational version retains it), because Docker tags cannot contain `+`. The `dev` alias is convenient for manual pulls but is not a SemVer tag.
-10. Flux image automation can consume the numeric SemVer tags directly. For a development-only Flux `ImagePolicy`, constrain the range to the current development line and explicitly include prereleases, for example:
+9. On pushes to `main`, the workflow also publishes a Docker-safe SemVer prerelease tag such as `0.1.0-dev.42`, a moving `dev` alias, and the immutable SHA tag. The prerelease tag omits SemVer build metadata (the app's informational version retains it), because Docker tags cannot contain `+`. The `dev` alias is useful for manual pulls but is not a SemVer tag.
+10. Flux image automation can consume the numeric SemVer tags. For a development-only Flux `ImagePolicy`, filter the current development tag format and sort by the extracted Actions run number:
 
     ```yaml
     apiVersion: image.toolkit.fluxcd.io/v1
@@ -103,7 +103,7 @@ See [Decision 0005](decisions/0005-local-network-deployment.md) for the original
           order: asc
     ```
 
-    This filter uses the monotonically increasing GitHub Actions run number and selects the newest development build without accidentally selecting a stable release. For stable releases, use a separate `ImagePolicy` with a SemVer range such as `>=0.1.0` (which excludes prereleases). The Flux `ImageRepository` still needs registry credentials with read access to the private GHCR package. An `ImagePolicy` only selects a tag; Flux image automation or an image policy marker in the workload manifest must be configured to write the selected tag into the deployment. The actual cluster-side Flux objects are maintained in the deployment repository, not this application repository.
+    Update the version pattern when the app's development version line changes. For stable releases, use a separate `ImagePolicy` with a SemVer range such as `>=0.1.0`, which excludes prereleases. The Flux `ImageRepository` needs registry credentials with read access to the private GHCR package. An `ImagePolicy` selects a tag; Flux image automation (or an image-policy marker in the workload manifest) must also be configured to write that tag into the deployment. The cluster-side Flux objects are maintained in the deployment repository, not this application repository.
 9. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
 
 To publish a release after merging changes to `main`:

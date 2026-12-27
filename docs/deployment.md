@@ -2,7 +2,16 @@
 
 ## Intended environment
 
-The application is intended to run only inside the user's home network, on an existing self-managed k3s cluster. It is not intended to be a public hosted service or an internet-facing application.
+The application is currently exposed to the public internet at **[https://gym.michaelkaesdorf.com/](https://gym.michaelkaesdorf.com/)**. This is the live environment future agents and reviewers can use to inspect the application after changes are merged.
+
+The site is backed by the user's existing k3s cluster. GitHub Actions publishes the container image after changes reach `main`, and the cluster is configured to pick up the latest image automatically. Therefore, the normal delivery path is:
+
+1. Implement and validate changes on a branch.
+2. Open a PR and merge it to `main` when the repository's merge criteria are met.
+3. GitHub Actions builds and publishes the image.
+4. The existing k3s image-update mechanism picks up the new image; verify the live site after the rollout.
+
+**Do not manually deploy or mutate the cluster.** The public endpoint and automatic image pickup are already configured by the owner. Agents must not change ingress, DNS, TLS, firewall/router rules, cluster resources, image-update automation, credentials, or production configuration unless the owner explicitly requests that specific change. Do not claim a change is live until the workflow and live application have been checked.
 
 ## Build and image publication
 
@@ -66,7 +75,7 @@ Once the package has been published and its private visibility verified:
 - Use an exact version tag (for example, `ghcr.io/klauskollege02/training-plan-optimizer:1.2.3`) in the Kubernetes Deployment manifest. The SHA tag for the same build is also available for strict source-revision pinning.
 - If the package is private, create a Kubernetes image pull secret in the application namespace using a read-only GitHub token with only the package read permission needed to pull the image. Reference it with `imagePullSecrets`.
 - Do not put the token in Git, a Dockerfile, image layers, or workflow logs.
-- Keep the workload and any Service/Ingress reachable only from the home LAN. Do not create public ingress or router port forwarding.
+- The existing workload is intentionally internet-accessible at the public URL above. Do not create additional endpoints or change its exposure.
 
 The workflow only builds and publishes an image. It does not connect to the home network, deploy to k3s, create Kubernetes resources, or expose the application.
 
@@ -84,6 +93,6 @@ The workflow only builds and publishes an image. It does not connect to the home
 - Ingress controller, LAN DNS/hostname, and TLS approach.
 - Persistent data storage and backup/restore strategy.
 - Image retention and release policy.
-- Whether deployment updates will be manual, GitOps-driven, or triggered by an image automation controller.
+- The exact k3s image-update mechanism and its rollout/health-check behavior (owner-managed; do not modify without explicit authorization).
 
 See [Decision 0005](decisions/0005-local-network-deployment.md) for the architectural decision and rationale.

@@ -2,17 +2,17 @@
 
 This document specifies the MVP workflows for analyzing an existing strength-training plan. It deliberately excludes set, repetition, load, effort, fatigue, and recovery tracking.
 
-## 1. Create and maintain a plan
+## 1. Work in one training workspace
 
 1. On first use, the optimizer initializes a default plan ("My training plan") with a first session ("Session 1") and opens it directly. No plan naming or setup action is required.
-2. On later visits, the optimizer opens the first existing plan and its first session. Existing plans and sessions are preserved; initialization never replaces or merges stored data.
-3. The user can add, rename, reorder, or remove sessions. Plan persistence and APIs remain multi-plan-capable for backward compatibility, although the primary workflow is single-plan-first.
+2. On later visits, the optimizer opens the first existing plan in stored order and its first session. This deterministic choice is the active workspace; the normal interface does not offer plan switching.
+3. The user navigates between sessions and can add, rename, reorder, or remove them. Existing multi-plan data is preserved: no plan is deleted, merged, or rewritten, and the multi-plan persistence/API contracts remain available for backward compatibility. Legacy plans after the first remain stored but are not exposed in the primary interface.
 4. Removing a session removes its exercise selections from that plan. It does not delete the corresponding exercises from the shared exercise library.
-5. The user selects a session to inspect or edit it.
+5. The user selects a session from the primary session navigation to inspect or edit it.
 
 ## 2. Populate a session
 
-1. The user opens the exercise library from a selected session.
+1. The user works from the session workspace; the exercise library is immediately available beside the selected session.
 2. The user searches or browses available exercises and can inspect each exercise's muscle-contribution mapping.
 3. The user adds an exercise to the session. The session shows the exercise name and its mapped muscle contributions.
 4. The user can remove an exercise from the session without deleting it from the library.

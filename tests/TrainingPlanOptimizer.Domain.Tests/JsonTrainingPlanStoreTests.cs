@@ -1,5 +1,6 @@
 using TrainingPlanOptimizer.Domain;
 using TrainingPlanOptimizer.Persistence;
+using Xunit;
 
 namespace TrainingPlanOptimizer.Domain.Tests;
 
@@ -12,7 +13,7 @@ public sealed class JsonTrainingPlanStoreTests
         try
         {
             var curated = CreateExercise("bench-press", MappingSource.CuratedDefault, "0.1.0", "upper-chest", 0.55m);
-            var userOverride = CreateExercise("cable-fly", MappingSource.UserOverride, null, "upper-chest", 0.8m);
+            var userOverride = CreateExercise("bench-press", MappingSource.UserOverride, null, "upper-chest", 0.8m);
             var plan = new TrainingPlan("plan-1", "Hypertrophy", [
                 new TrainingSession("push", "Push", [curated]),
                 new TrainingSession("pull", "Pull", [CreateExercise("row", MappingSource.CuratedDefault, "0.1.0", "lats", 0.7m)])
@@ -20,16 +21,18 @@ public sealed class JsonTrainingPlanStoreTests
             var store = new JsonTrainingPlanStore(path);
 
             await store.SaveAsync(new TrainingPlanStoreSnapshot(plan, [userOverride]));
+            await store.SaveAsync(new TrainingPlanStoreSnapshot(
+                new TrainingPlan(plan.Id, "Hypertrophy updated", plan.Sessions), [userOverride]));
             var loaded = await new JsonTrainingPlanStore(path).LoadAsync();
 
             Assert.NotNull(loaded.Plan);
-            Assert.Equal("Hypertrophy", loaded.Plan.Name);
-            Assert.Equal(["push", "pull"], loaded.Plan.Sessions.Select(session => session.Id));
+            Assert.Equal("Hypertrophy updated", loaded.Plan.Name);
+            Assert.Equal(new[] { "push", "pull" }, loaded.Plan.Sessions.Select(session => session.Id));
             Assert.Equal("bench-press", loaded.Plan.Sessions[0].Exercises[0].Id);
             Assert.Equal("0.1.0", loaded.Plan.Sessions[0].Exercises[0].Mapping.Revision);
             Assert.Equal(MappingSource.CuratedDefault, loaded.Plan.Sessions[0].Exercises[0].Mapping.Source);
             Assert.Single(loaded.MappingOverrides);
-            Assert.Equal("cable-fly", loaded.MappingOverrides[0].Id);
+            Assert.Equal("bench-press", loaded.MappingOverrides[0].Id);
             Assert.Equal(MappingSource.UserOverride, loaded.MappingOverrides[0].Mapping.Source);
             Assert.Equal(0.8m, loaded.MappingOverrides[0].Mapping.Contributions[0].Value);
         }
@@ -102,7 +105,7 @@ public sealed class JsonTrainingPlanStoreTests
     public async Task SaveAsync_RejectsCuratedEntriesInTheUserOverrideCollection()
     {
         var path = NewStorePath();
-        var curated = CreateExercise("bench", MappingSource.CuratedDefault, "0.1.0", "chest", 0.5m);
+        var curated = CreateExercise("bench", MappingSource.CuratedDefault, "0.1.0", "upper-chest", 0.5m);
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
             new JsonTrainingPlanStore(path).SaveAsync(new TrainingPlanStoreSnapshot(null, [curated])));

@@ -130,7 +130,7 @@ Use a weekly backup cadence and take an additional backup before application upg
 
 The existing runtime environment retrieves the published image from GHCR. The package is private, so the runtime uses an image-pull credential with read access to the package. Credentials are maintained outside the repository.
 
-The workflow builds and publishes images; rollout is handled by the existing deployment setup.
+The workflow builds and publishes images; rollout is handled by the existing deployment setup. Use the [MVP release verification checklist](release-checklist.md) after each main-branch publication to record the immutable source image SHA and observed live version, and to perform read-only endpoint and UI checks.
 
 ## Not decided yet
 

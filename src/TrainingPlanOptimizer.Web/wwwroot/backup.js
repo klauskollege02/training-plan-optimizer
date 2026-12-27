@@ -70,6 +70,7 @@
     try {
       const response = await fetch("/api/backup", {
         method: "GET",
+        cache: "no-store",
         headers: { Authorization: "Bearer " + key }
       });
       if (!response.ok) throw new Error(await errorMessage(response));
@@ -120,6 +121,7 @@
     try {
       const response = await fetch("/api/backup", {
         method: "PUT",
+        cache: "no-store",
         headers: {
           Authorization: "Bearer " + key,
           "Content-Type": "application/json"

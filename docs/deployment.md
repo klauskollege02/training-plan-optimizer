@@ -18,7 +18,7 @@ A successful PR build only verifies the PR build. It does not mean the change ha
 GitHub Actions uses `.github/workflows/container.yml`:
 
 1. Pull requests targeting `main` build the container image but do not publish it.
-2. Pushes to `main` build the image and publish it to GitHub Container Registry (GHCR). The app reports a development SemVer such as `0.1.0-dev.42+1a2b3c4` at `/`.
+2. Pushes to `main` build the image and publish it to GitHub Container Registry (GHCR). The app reports a development SemVer such as `0.1.0-dev.42+1a2b3c4` from `/version`.
 3. Pushing a valid SemVer Git tag in the form `vMAJOR.MINOR.PATCH` (for example, `v1.2.3`) also builds and publishes the image. Create release tags from the commit you intend to release, normally a commit already on `main`. The app reports that release version (for example, `1.2.3`).
 4. Release tags may include valid SemVer prerelease or build metadata suffixes. The workflow rejects malformed `v*` tags rather than publishing them as releases.
 5. The workflow uses the repository-scoped `GITHUB_TOKEN` with `packages: write`; no personal access token or repository secret is required for publication.

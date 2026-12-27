@@ -13,7 +13,7 @@ Use a versioned JSON document stored in the application's configured local data 
 
 Writes are serialized within the process, written to a temporary file in the same directory, flushed, and atomically renamed over the previous document. The document carries an explicit schema version. Migrations are sequential and unknown future versions or malformed data fail closed rather than silently discarding user data.
 
-The application defaults to a `data` directory beside its runtime files and supports overriding it with the `DataDirectory` configuration key. Deployments must mount that directory on persistent local storage.
+By default, the application stores the document under the current user's Environment.SpecialFolder.LocalApplicationData/TrainingPlanOptimizer directory. The DataDirectory application configuration key overrides this location. Deployments must mount the configured directory on persistent local storage.
 
 ## Consequences
 

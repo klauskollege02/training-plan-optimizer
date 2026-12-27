@@ -6,6 +6,7 @@ A strength and hypertrophy tool that analyzes the muscle distribution of an exis
 
 - [Product overview](docs/product.md)
 - [Domain model](docs/domain-model.md)
+- [Recommendation strategy](docs/recommendations.md)
 - [Core user workflows](docs/user-workflows.md)
 - [Deployment model and live preview](docs/deployment.md)
 - [Decision records](docs/decisions/)

@@ -28,5 +28,5 @@ The MVP is a self-managed, single-user strength-training plan optimizer. It anal
 - Complete one issue at a time in dependency order; keep the permanent dispatcher issue open.
 - Prefer small vertical slices with tests over broad scaffolding.
 - Contribution values are planning estimates, not measured activation. Never promote illustrative fixture values as authoritative data; curated entries require a movement variant, rationale, provenance, reviewer, and revision date.
-- Do not add performance tracking, training-dose prescriptions, public hosting, or cluster mutations to the MVP.
+- Do not add performance tracking or training-dose prescriptions. The current public deployment is an existing delivery environment, not a reason to expand product scope; do not mutate production infrastructure.
 - Keep at most 10 open issues total, including the dispatcher.

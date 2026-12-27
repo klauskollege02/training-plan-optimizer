@@ -4,6 +4,7 @@ ARG APP_VERSION=0.1.0
 WORKDIR /src
 COPY ["src/TrainingPlanOptimizer.Web/TrainingPlanOptimizer.Web.csproj", "src/TrainingPlanOptimizer.Web/"]
 COPY ["src/TrainingPlanOptimizer.Domain/TrainingPlanOptimizer.Domain.csproj", "src/TrainingPlanOptimizer.Domain/"]
+COPY ["src/TrainingPlanOptimizer.Persistence/TrainingPlanOptimizer.Persistence.csproj", "src/TrainingPlanOptimizer.Persistence/"]
 RUN dotnet restore "src/TrainingPlanOptimizer.Web/TrainingPlanOptimizer.Web.csproj"
 COPY . .
 WORKDIR /src/src/TrainingPlanOptimizer.Web

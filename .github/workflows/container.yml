@@ -24,7 +24,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Run domain tests
-        run: dotnet test tests/TrainingPlanOptimizer.Domain.Tests/TrainingPlanOptimizer.Domain.Tests.csproj --configuration Release
+        run: dotnet test tests/TrainingPlanOptimizer.Domain.Tests/TrainingPlanOptimizer.Domain.Tests.csproj --configuration Release --filter "Category!=Browser"
 
   browser:
     name: Browser workflow and accessibility tests

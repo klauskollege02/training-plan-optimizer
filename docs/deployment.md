@@ -35,7 +35,28 @@ GitHub Actions uses `.github/workflows/container.yml`:
 
    The major/minor aliases move as newer compatible releases are published. Use the exact `1.2.3` tag for deployments and rollbacks; avoid floating aliases in manifests.
 8. The workflow currently targets `linux/amd64`.
-9. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
+9. On pushes to `main`, the workflow also publishes a Docker-safe SemVer prerelease tag such as `0.1.0-dev.42`, a moving `dev` alias, and the immutable SHA tag. The prerelease tag omits SemVer build metadata (the app's informational version retains it), because Docker tags cannot contain `+`. The `dev` alias is useful for manual pulls but is not a SemVer tag.
+10. Flux image automation can consume the numeric SemVer tags. For a development-only Flux `ImagePolicy`, filter the current development tag format and sort by the extracted Actions run number:
+
+    ```yaml
+    apiVersion: image.toolkit.fluxcd.io/v1
+    kind: ImagePolicy
+    metadata:
+      name: training-plan-optimizer-dev
+      namespace: flux-system
+    spec:
+      imageRepositoryRef:
+        name: training-plan-optimizer
+      filterTags:
+        pattern: '^0\.1\.0-dev\.(?P<run>[0-9]+)$'
+        extract: '$run'
+      policy:
+        numerical:
+          order: asc
+    ```
+
+    Update the version pattern when the app's development version line changes. For stable releases, use a separate `ImagePolicy` with a SemVer range such as `>=0.1.0`, which excludes prereleases. The Flux `ImageRepository` needs registry credentials with read access to the private GHCR package. An `ImagePolicy` selects a tag; Flux image automation (or an image-policy marker in the workload manifest) must also be configured to write that tag into the deployment. The cluster-side Flux objects are maintained in the deployment repository, not this application repository.
+11. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
 
 To publish a release after merging changes to `main`:
 

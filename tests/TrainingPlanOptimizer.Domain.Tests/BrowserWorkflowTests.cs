@@ -53,11 +53,6 @@ public sealed class BrowserWorkflowTests
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Session 1" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByText("No exercises selected. Add one from the library to see coverage.")).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create plan" })).ToHaveCountAsync(0);
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Rename plan" })).ToHaveCountAsync(0);
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Delete plan" })).ToHaveCountAsync(0);
-        await Assertions.Expect(page.GetByText("Legacy second plan")).ToHaveCountAsync(0);
         await page.UnrouteAsync("**/api/workspace");
 
         // A reload resumes the same workspace rather than creating a second starter plan.

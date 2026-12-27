@@ -21,7 +21,7 @@ public sealed class ReferenceDataCatalogTests
         var catalog = ExerciseCatalog.Load();
 
         Assert.Equal("0.2.0", catalog.DatasetVersion);
-        Assert.Equal(24, catalog.Entries.Count);
+        Assert.Equal(25, catalog.Entries.Count);
         Assert.False(string.IsNullOrWhiteSpace(catalog.Notice));
 
         foreach (var entry in catalog.Entries)

@@ -104,8 +104,12 @@ jobs:
           file: src/TrainingPlanOptimizer.Web/Dockerfile
           platforms: linux/amd64
           push: false
+          load: true
           build-args: APP_VERSION=${{ steps.version.outputs.value }}
           tags: training-plan-optimizer:ci
+
+      - name: Smoke test built container
+        run: bash scripts/container-smoke-test.sh training-plan-optimizer:ci
 
   publish:
     name: Publish image to GHCR

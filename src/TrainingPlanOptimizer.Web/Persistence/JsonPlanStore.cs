@@ -198,6 +198,7 @@ public sealed class JsonPlanStore : IPlanStore
 
     private sealed class StoreDocument
     {
+        public StoreDocument() { }
         public int SchemaVersion { get; set; } = CurrentSchemaVersion;
         public List<StoredPlan> Plans { get; set; } = [];
     }

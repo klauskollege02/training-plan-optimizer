@@ -1,17 +1,17 @@
 # Deployment model
 
-## Intended environment
+## Live environment
 
-The application is currently exposed to the public internet at **[https://gym.michaelkaesdorf.com/](https://gym.michaelkaesdorf.com/)**. This is the live environment future agents and reviewers can use to inspect the application after changes are merged.
+The application is publicly available at **[https://gym.michaelkaesdorf.com/](https://gym.michaelkaesdorf.com/)**.
 
-The site is backed by the user's existing k3s cluster. GitHub Actions publishes the container image after changes reach `main`, and the cluster is configured to pick up the latest image automatically. Therefore, the normal delivery path is:
+The application runs on the owner's existing k3s environment. GitHub Actions builds and publishes the container image after changes reach `main`, and the existing image-update setup picks up the published image. The delivery path is:
 
 1. Implement and validate changes on a branch.
 2. Open a PR and merge it to `main` when the repository's merge criteria are met.
 3. GitHub Actions builds and publishes the image.
-4. The existing k3s image-update mechanism picks up the new image; verify the live site after the rollout.
+4. The existing image-update mechanism picks up the image; verify the live site after rollout.
 
-**Do not manually deploy or mutate the cluster.** The public endpoint and automatic image pickup are already configured by the owner. Agents must not change ingress, DNS, TLS, firewall/router rules, cluster resources, image-update automation, credentials, or production configuration unless the owner explicitly requests that specific change. Do not claim a change is live until the workflow and live application have been checked.
+A successful PR build only verifies the PR build. It does not mean the change has been published or is visible on the live site.
 
 ## Build and image publication
 
@@ -27,17 +27,16 @@ GitHub Actions uses `.github/workflows/container.yml`:
 
    Replace the placeholder with the SHA from the successful Actions run/commit. This tag identifies the exact source revision.
 6. A SemVer tag such as `v1.2.3` publishes these version tags:
-
    - `v1.2.3` — exact release tag.
    - `1.2.3` — exact version without the prefix.
    - `1.2` — latest patch release in that minor line.
    - `1` — latest release in that major line.
 
-   The major/minor aliases move as newer compatible releases are published. Use the exact `1.2.3` tag for deployments and rollbacks; avoid floating aliases in k3s manifests.
+   The major/minor aliases move as newer compatible releases are published. Use the exact `1.2.3` tag for deployments and rollbacks; avoid floating aliases in manifests.
 7. The workflow currently targets `linux/amd64`.
 8. The GHCR package page is [ghcr.io/klauskollege02/training-plan-optimizer](https://github.com/klauskollege02/training-plan-optimizer/pkgs/container/training-plan-optimizer).
 
-To publish a release after merging the changes to `main`:
+To publish a release after merging changes to `main`:
 
 ```sh
 git checkout main
@@ -48,7 +47,7 @@ git push origin v1.2.3
 
 Replace `1.2.3` with the intended version. Follow SemVer: increment PATCH for backwards-compatible fixes, MINOR for backwards-compatible functionality, and MAJOR for incompatible changes. Do not move or reuse an existing release tag.
 
-The GitHub repository is public, but that does not require the container package or running application to be public. Verify the package visibility in its GHCR package settings and keep it **Private**. Do not change package visibility to public. Package visibility is a registry setting, separate from repository visibility.
+The GitHub repository is public, but that does not require the container package or running application to be public. The GHCR package is intended to remain **Private**. Package visibility is a registry setting, separate from repository visibility.
 
 ## Sample application
 
@@ -66,31 +65,18 @@ docker build -f src/TrainingPlanOptimizer.Web/Dockerfile -t training-plan-optimi
 docker run --rm -p 127.0.0.1:8080:8080 training-plan-optimizer:local
 ```
 
-Then check `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/health`. The loopback-only port binding is intentional; do not bind this sample to a public interface.
+Then check `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/health`.
 
-## k3s image retrieval
+## Container image retrieval
 
-Once the package has been published and its private visibility verified:
+The existing runtime environment retrieves the published image from GHCR. The package is private, so the runtime uses an image-pull credential with read access to the package. Credentials are maintained outside the repository.
 
-- Use an exact version tag (for example, `ghcr.io/klauskollege02/training-plan-optimizer:1.2.3`) in the Kubernetes Deployment manifest. The SHA tag for the same build is also available for strict source-revision pinning.
-- If the package is private, create a Kubernetes image pull secret in the application namespace using a read-only GitHub token with only the package read permission needed to pull the image. Reference it with `imagePullSecrets`.
-- Do not put the token in Git, a Dockerfile, image layers, or workflow logs.
-- The existing workload is intentionally internet-accessible at the public URL above. Do not create additional endpoints or change its exposure.
-
-The workflow only builds and publishes an image. It does not connect to the home network, deploy to k3s, create Kubernetes resources, or expose the application.
-
-## Network and security constraints
-
-- Do not put credentials, tokens, or other secrets in the image or repository.
-- Give CI only the package permissions required to publish images. Give k3s a read-only image-pull credential if the registry package is private.
-- Do not give CI cluster-admin credentials just to build and publish an image.
-- Keep runtime dependencies explicit; public reachability of the current application does not imply permission to add third-party hosted backend dependencies.
+The workflow builds and publishes images; rollout is handled by the existing deployment setup.
 
 ## Not decided yet
 
-- Details of the existing ingress, DNS, TLS, and image-update automation (owner-managed; do not modify without explicit authorization).
 - Persistent data storage and backup/restore strategy.
 - Image retention and release policy.
-- The exact k3s image-update mechanism and its rollout/health-check behavior (owner-managed; do not modify without explicit authorization).
+- Details of the existing ingress, DNS, TLS, and image-update setup.
 
-See [Decision 0005](decisions/0005-local-network-deployment.md) for the architectural decision and rationale.
+See [Decision 0005](decisions/0005-local-network-deployment.md) for the original deployment decision and rationale; update that record if the deployment architecture decision changes.

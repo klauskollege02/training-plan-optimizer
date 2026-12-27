@@ -24,7 +24,7 @@ public sealed class BrowserWorkflowTests
                 {
                     Status = 500,
                     ContentType = "application/problem+json",
-                    Body = "{\\"detail\\":\\"Simulated workspace initialization failure\\"}"
+                    Body = """{"detail":"Simulated workspace initialization failure"}"""
                 });
             else
                 await route.ContinueAsync();

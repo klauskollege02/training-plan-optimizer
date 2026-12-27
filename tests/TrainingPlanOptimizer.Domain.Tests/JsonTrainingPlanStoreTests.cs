@@ -115,7 +115,7 @@ public sealed class JsonTrainingPlanStoreTests
     [Fact]
     public void TrainingSession_RejectsDuplicateExerciseSelections()
     {
-        var exercise = CreateExercise("bench", MappingSource.CuratedDefault, "0.1.0", "chest", 0.5m);
+        var exercise = CreateExercise("bench", MappingSource.CuratedDefault, "0.1.0", "upper-chest", 0.5m);
 
         Assert.Throws<ArgumentException>(() =>
             new TrainingSession("push", "Push", [exercise, exercise]));

@@ -25,6 +25,75 @@ public sealed class JsonPlanStore : IPlanStore
         _filePath = Path.Combine(dataDirectory, "plans.json");
     }
 
+    public async Task<byte[]> ExportAsync(CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            var document = await ReadDocumentAsync(cancellationToken);
+            return JsonSerializer.SerializeToUtf8Bytes(document, JsonOptions);
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task RestoreAsync(Stream backup, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(backup);
+        if (!backup.CanRead) throw new ArgumentException("The backup stream must be readable.", nameof(backup));
+
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            JsonNode? node;
+            try
+            {
+                node = await JsonNode.ParseAsync(backup, cancellationToken: cancellationToken);
+            }
+            catch (JsonException exception)
+            {
+                throw new InvalidDataException("The backup is not valid JSON.", exception);
+            }
+
+            if (node is not JsonObject documentNode)
+                throw new InvalidDataException("The backup root must be a JSON object.");
+
+            int version;
+            try
+            {
+                version = documentNode["schemaVersion"]?.GetValue<int>()
+                    ?? throw new InvalidDataException("The backup must declare its schemaVersion.");
+            }
+            catch (InvalidOperationException exception)
+            {
+                throw new InvalidDataException("The backup schemaVersion must be an integer.", exception);
+            }
+
+            if (version != CurrentSchemaVersion)
+                throw new InvalidDataException($"Backup schema {version} is not supported; expected schema {CurrentSchemaVersion}.");
+
+            StoreDocument document;
+            try
+            {
+                document = documentNode.Deserialize<StoreDocument>(JsonOptions)
+                    ?? throw new InvalidDataException("The backup could not be deserialized.");
+                ValidateDocument(document);
+            }
+            catch (JsonException exception)
+            {
+                throw new InvalidDataException("The backup structure is invalid.", exception);
+            }
+            catch (ArgumentException exception)
+            {
+                throw new InvalidDataException("The backup contains invalid plan data.", exception);
+            }
+
+            // Validation completes before the atomic replacement; a rejected backup
+            // can never damage the currently stored plans.
+            await WriteDocumentAsync(document, cancellationToken);
+        }
+        finally { _gate.Release(); }
+    }
+
     public async Task<IReadOnlyList<StoredPlan>> ListAsync(CancellationToken cancellationToken = default)
     {
         await _gate.WaitAsync(cancellationToken);

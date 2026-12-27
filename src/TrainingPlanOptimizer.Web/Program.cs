@@ -262,7 +262,7 @@ app.Run();
 static bool IsAuthorizedBackupRequest(HttpRequest request, IConfiguration configuration)
 {
     var expected = configuration["BackupKey"];
-    var authorization = request.Headers.Authorization.ToString();
+    var authorization = request.Headers["Authorization"].ToString();
     if (string.IsNullOrWhiteSpace(expected) ||
         !authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
         return false;

@@ -57,7 +57,7 @@ public sealed class BrowserWorkflowTests
         // A reload resumes the same workspace rather than creating a second starter plan.
         await page.ReloadAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "My training plan" })).ToBeVisibleAsync();
-        using (var plansResponse = await page.APIRequest.GetAsync(baseUrl + "/api/plans"))
+        await using (var plansResponse = await page.APIRequest.GetAsync(baseUrl + "/api/plans"))
         using (var plansJson = System.Text.Json.JsonDocument.Parse(await plansResponse.TextAsync()))
         {
             Assert.Single(plansJson.RootElement.EnumerateArray());

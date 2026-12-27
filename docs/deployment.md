@@ -8,10 +8,9 @@ The application runs on the owner's existing k3s environment. GitHub Actions bui
 
 1. Implement and validate changes on a branch.
 2. Open a PR and merge it to `main` when the repository's merge criteria are met.
-3. GitHub Actions builds and publishes the image.
-4. The existing image-update mechanism picks up the image; verify the live site after rollout.
+3. GitHub Actions builds and publishes the image. The existing image-update mechanism handles rollout.
 
-A successful PR build only verifies the PR build. It does not mean the change has been published or is visible on the live site.
+A successful pull-request build validates the candidate but does not publish an image. A successful push-to-main publication workflow confirms that the image was published to GHCR.
 
 ## Build and image publication
 

@@ -78,6 +78,7 @@ public sealed class JsonPlanStore : IPlanStore
             var node = JsonNode.Parse(json) as JsonObject
                 ?? throw new InvalidDataException("The plan store root must be a JSON object.");
             var version = node["schemaVersion"]?.GetValue<int>() ?? 0;
+            var wasMigrated = version < CurrentSchemaVersion;
             while (version < CurrentSchemaVersion)
             {
                 node = version switch
@@ -93,6 +94,8 @@ public sealed class JsonPlanStore : IPlanStore
             var document = node.Deserialize<StoreDocument>(JsonOptions)
                 ?? throw new InvalidDataException("The plan store could not be deserialized.");
             ValidateDocument(document);
+            if (wasMigrated)
+                await WriteDocumentAsync(document, cancellationToken);
             return document;
         }
         catch (JsonException exception)
@@ -110,7 +113,9 @@ public sealed class JsonPlanStore : IPlanStore
         foreach (var planNode in migrated["plans"]?.AsArray() ?? [])
         {
             if (planNode is not JsonObject plan) continue;
-            var overrides = plan["mappingOverrides"] as JsonArray ?? new JsonArray();
+            var overrides = plan["mappingOverrides"] is JsonArray existingOverrides
+                ? (JsonArray)existingOverrides.DeepClone()
+                : new JsonArray();
             foreach (var sessionNode in plan["sessions"]?.AsArray() ?? [])
             {
                 if (sessionNode is not JsonObject session) continue;
@@ -173,6 +178,8 @@ public sealed class JsonPlanStore : IPlanStore
         {
             if (string.IsNullOrWhiteSpace(session.Id) || string.IsNullOrWhiteSpace(session.Name))
                 throw new ArgumentException("Session identifiers and names are required.", nameof(plan));
+            if (session.Exercises.Any(e => string.IsNullOrWhiteSpace(e.Id) || string.IsNullOrWhiteSpace(e.Name)))
+                throw new ArgumentException("Exercise identifiers and names are required.", nameof(plan));
             if (session.Exercises.Select(e => e.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() != session.Exercises.Count)
                 throw new ArgumentException("Exercise selections must be unique within a session.", nameof(plan));
         }

@@ -48,15 +48,23 @@ public sealed class BrowserWorkflowTests
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Couldn’t open your workspace" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Try again" })).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Try again" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "My training plan" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Session 1" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Add session" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Session 1" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByText("No exercises selected. Add one from the library to see coverage.")).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Rename plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Delete plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByText("Legacy second plan")).ToHaveCountAsync(0);
         await page.UnrouteAsync("**/api/workspace");
 
         // A reload resumes the same workspace rather than creating a second starter plan.
         await page.ReloadAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "My training plan" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Session 1" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Add session" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
         await using (var plansResponse = await page.APIRequest.GetAsync(baseUrl + "/api/plans"))
         using (var plansJson = System.Text.Json.JsonDocument.Parse(await plansResponse.TextAsync()))
         {
@@ -144,7 +152,7 @@ public sealed class BrowserWorkflowTests
         {
             Status = 200,
             ContentType = "application/json",
-            Body = """[{"id":"legacy-plan","name":"Existing strength plan","sessions":[{"id":"legacy-session","name":"Upper A","exercises":[]}]}]"""
+            Body = """[{"id":"legacy-plan","name":"Existing strength plan","sessions":[{"id":"legacy-session","name":"Upper A","exercises":[]}]},{"id":"legacy-second","name":"Legacy second plan","sessions":[{"id":"legacy-second-session","name":"Lower B","exercises":[]}]}]"""
         }));
         await page.RouteAsync("**/api/plans/legacy-plan/sessions/legacy-session/coverage", route => route.FulfillAsync(new RouteFulfillOptions
         {
@@ -160,7 +168,7 @@ public sealed class BrowserWorkflowTests
         }));
 
         await page.GotoAsync(baseUrl);
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Existing strength plan" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Upper A" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Upper A" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Start with a plan" })).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" })).ToHaveCountAsync(0);

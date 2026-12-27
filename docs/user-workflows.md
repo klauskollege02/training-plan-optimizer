@@ -62,7 +62,7 @@ The deterministic greedy ranking strategy and candidate-selection details are sp
 
 ## 5. Back up and restore plan data
 
-1. Open **Backup and restore** from the plan editor.
+1. Open the collapsed **Data & backup** disclosure below the training workspace, then choose the backup action you need. The disclosure is keyboard accessible and closed by default so maintenance controls do not compete with session work.
 2. Enter the deployment's configured BackupKey and choose **Download backup**. The key is used only for that request and is cleared from the field afterward.
 3. Store the downloaded JSON file somewhere separate from the application's persistent data volume.
 4. To restore, choose the backup JSON file, enter the BackupKey, and choose **Restore selected backup**.

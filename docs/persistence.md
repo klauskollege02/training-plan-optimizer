@@ -4,7 +4,7 @@ The MVP stores one user's plan in a versioned JSON document. The implementation 
 
 ## Data path
 
-The host application supplies an absolute or relative file path when constructing `JsonTrainingPlanStore`. The store resolves it to an absolute path and creates the parent directory when saving. The storage library does not choose a host-specific path or silently place data in the container's ephemeral application directory.
+The web host registers `JsonTrainingPlanStore` using the `TRAINING_PLAN_DATA_PATH` environment variable, defaulting to `/data/training-plan.json`. The store resolves the path to an absolute path and creates the parent directory when saving. Mount a writable durable volume at `/data` (or configure a different path); the storage library does not silently place data in the container's ephemeral application directory.
 
 For a container deployment, configure the host to use a writable mount backed by durable storage, for example `/data/training-plan.json`, and mount the host's persistent volume at `/data`. The actual mount and path are deployment configuration, not committed secrets or cluster manifests.
 

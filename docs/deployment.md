@@ -8,10 +8,9 @@ The application runs on the owner's existing k3s environment. GitHub Actions bui
 
 1. Implement and validate changes on a branch.
 2. Open a PR and merge it to `main` when the repository's merge criteria are met.
-3. GitHub Actions builds and publishes the image.
-4. The existing image-update mechanism picks up the image; verify the live site after rollout.
+3. GitHub Actions builds and publishes the image. The existing image-update mechanism handles rollout.
 
-A successful PR build only verifies the PR build. It does not mean the change has been published or is visible on the live site.
+A successful pull-request build validates the candidate but does not publish an image. A successful push-to-main publication workflow confirms that the image was published to GHCR.
 
 ## Build and image publication
 
@@ -130,7 +129,7 @@ Use a weekly backup cadence and take an additional backup before application upg
 
 The existing runtime environment retrieves the published image from GHCR. The package is private, so the runtime uses an image-pull credential with read access to the package. Credentials are maintained outside the repository.
 
-The workflow builds and publishes images; rollout is handled by the existing deployment setup. Use the [MVP release verification checklist](release-checklist.md) after each main-branch publication to record the immutable source image SHA and observed live version, and to perform read-only endpoint and UI checks.
+The workflow builds and publishes images; rollout is handled by the existing deployment setup. Use the [automated release evidence checklist](release-checklist.md) to record the CI run, source revision, build version, and immutable image reference. No live-site checks are part of this repository's release process.
 
 ## Not decided yet
 

@@ -20,7 +20,7 @@ The MVP is a self-managed, single-user strength-training plan optimizer. It anal
 
 ### M3 — Operational readiness
 - Add backup/restore and migration guidance for local data.
-- Add end-to-end/container smoke tests and deployment validation.
+- Add end-to-end/browser/container smoke tests and validate the CI image-publication workflow.
 - Refine accessibility, error handling, and release documentation.
 
 ## Delivery rules

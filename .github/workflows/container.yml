@@ -48,9 +48,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/training-plan-browser-data"
-          nohup env ASPNETCORE_URLS=http://127.0.0.1:5187 DataDirectory="$RUNNER_TEMP/training-plan-browser-data" \\
-            dotnet run --project src/TrainingPlanOptimizer.Web/TrainingPlanOptimizer.Web.csproj --configuration Release --no-build \\
-            > "$RUNNER_TEMP/training-plan-browser-app.log" 2>&1 &
+          nohup env ASPNETCORE_URLS=http://127.0.0.1:5187 DataDirectory="$RUNNER_TEMP/training-plan-browser-data" dotnet run --project src/TrainingPlanOptimizer.Web/TrainingPlanOptimizer.Web.csproj --configuration Release --no-build > "$RUNNER_TEMP/training-plan-browser-app.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/training-plan-browser-app.pid"
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:5187/health >/dev/null; then

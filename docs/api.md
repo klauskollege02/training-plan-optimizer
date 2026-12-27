@@ -23,13 +23,14 @@ Session reordering requires every current session ID exactly once. Exercise sele
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/api/catalog?search=...` | Browse or search curated exercises |
+| GET | `/api/catalog?muscleId=...` | Find mapped exercises that contribute to one taxonomy muscle |
 | GET | `/api/catalog/{exerciseId}` | Inspect an exercise and its contribution mapping |
 | POST | `/api/plans/{planId}/sessions/{sessionId}/exercises/{exerciseId}` | Add a catalog exercise to a session |
 | DELETE | `/api/plans/{planId}/sessions/{sessionId}/exercises/{exerciseId}` | Remove a selection |
 | GET | `/api/plans/{planId}/sessions/{sessionId}/coverage` | Calculate coverage for exactly one session |
 | GET | `/api/plans/{planId}/sessions/{sessionId}/recommendations` | Rank complementary catalog exercises for exactly one session |
 
-Coverage returns every tracked muscle, its estimated coverage, remaining gap, and `Uncovered`, `Partial`, or `Covered` status. It separately lists unmapped selected exercises. An empty session therefore returns zero coverage for every muscle; an unmapped exercise remains distinguishable from a mapped exercise with explicit zero contributions.
+The catalog muscle filter returns only mapped exercises with a contribution to the requested stable muscle ID. An unknown ID or a muscle without mapped choices returns an empty list; unmapped entries are never promoted to muscle-specific matches.\n\nCoverage returns every tracked muscle, its estimated coverage, remaining gap, and `Uncovered`, `Partial`, or `Covered` status. It separately lists unmapped selected exercises. An empty session therefore returns zero coverage for every muscle; an unmapped exercise remains distinguishable from a mapped exercise with explicit zero contributions.
 
 Recommendation responses include rank, marginal gain, and each applied contribution with the gap before and after the recommendation. Recommendations are suggestions only: the API never adds them automatically. Adding one requires the same explicit exercise-selection POST used for library choices.
 

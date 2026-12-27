@@ -43,11 +43,14 @@ app.MapGet("/version", () => Results.Ok(new { version }));
 app.MapHealthChecks("/health");
 
 var api = app.MapGroup("/api");
-api.MapGet("/catalog", (string? search, ExerciseCatalog catalog) =>
+api.MapGet("/catalog", (string? search, string? muscleId, ExerciseCatalog catalog) =>
 {
     var entries = catalog.Entries.AsEnumerable();
     if (!string.IsNullOrWhiteSpace(search))
         entries = entries.Where(entry => entry.Name.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));
+    if (!string.IsNullOrWhiteSpace(muscleId))
+        entries = entries.Where(entry => entry.Exercise.Mapping.Contributions.Any(item =>
+            string.Equals(item.MuscleId.Value, muscleId.Trim(), StringComparison.OrdinalIgnoreCase)));
     return Results.Ok(new
     {
         catalog.DatasetVersion,

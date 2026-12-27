@@ -6,8 +6,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<IPlanStore>(_ =>
 {
-    var dataDirectory = builder.Configuration["DataDirectory"]
-        ?? Path.Combine(AppContext.BaseDirectory, "data");
+    var localDataRoot = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    var defaultDataDirectory = string.IsNullOrWhiteSpace(localDataRoot)
+        ? Path.Combine(Path.GetTempPath(), "training-plan-optimizer")
+        : Path.Combine(localDataRoot, "TrainingPlanOptimizer");
+    var dataDirectory = builder.Configuration["DataDirectory"] ?? defaultDataDirectory;
     return new JsonPlanStore(dataDirectory);
 });
 

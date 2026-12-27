@@ -170,8 +170,11 @@ public sealed class BrowserWorkflowTests
         await page.GotoAsync(baseUrl);
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Upper A" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Upper A" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Start with a plan" })).ToHaveCountAsync(0);
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create your plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Your plans" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Rename plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Delete plan" })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByText("Legacy second plan")).ToHaveCountAsync(0);
     }
 
     [Fact]

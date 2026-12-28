@@ -366,4 +366,53 @@ public sealed class BrowserWorkflowTests
         Assert.Contains("schemaVersion", lastRestoreBody);
         Assert.Equal("", await key.InputValueAsync());
     }
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task Session_navigation_handles_long_names_and_confirms_removal_on_mobile()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("APP_BASE_URL")
+            ?? throw new InvalidOperationException("APP_BASE_URL must point to the isolated test application.");
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        var page = await browser.NewPageAsync(new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = 390, Height = 844 } });
+        var sessions = new List<(string Id, string Name)> { ("session-one", "Upper body — long name that should remain reachable"), ("session-two", "Lower A"), ("session-three", "Full body") };
+        var deleteRequests = 0;
+        await page.RouteAsync("**/api/workspace", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200, ContentType = "application/json",
+            Body = System.Text.Json.JsonSerializer.Serialize(new { id = "single-plan", name = "My training plan", sessions = sessions.Select(s => new { id = s.Id, name = s.Name, exercises = Array.Empty<object>() }) })
+        }));
+        await page.RouteAsync("**/api/catalog", route => route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = """{"exercises":[]}""" }));
+        await page.RouteAsync("**/api/plans/single-plan/sessions/*/coverage", route => route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = """{"sessionId":"session-one","sessionName":"Session","muscles":[],"unmappedExerciseIds":[]}""" }));
+        await page.RouteAsync("**/api/plans/single-plan/sessions/*/recommendations", route => route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = """{"sessionId":"session-one","sessionName":"Session","recommendations":[]}""" }));
+        await page.RouteAsync("**/api/plans/single-plan/sessions/session-one", async route =>
+        {
+            if (route.Request.Method != "DELETE") { await route.ContinueAsync(); return; }
+            deleteRequests++;
+            sessions.RemoveAll(s => s.Id == "session-one");
+            await route.FulfillAsync(new RouteFulfillOptions { Status = 204, Body = "" });
+        });
+        await page.GotoAsync(baseUrl);
+        var nav = page.GetByRole(AriaRole.Navigation, new() { Name = "Training sessions" });
+        var longSession = nav.GetByRole(AriaRole.Button, new() { Name = sessions[0].Name });
+        await Assertions.Expect(longSession).ToBeVisibleAsync();
+        Assert.Equal("page", await longSession.GetAttributeAsync("aria-current"));
+        Assert.True(await nav.EvaluateAsync<bool>("el => el.scrollWidth > el.clientWidth"));
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth"));
+        var acceptDelete = false;
+        page.Dialog += async (_, dialog) => { if (acceptDelete) await dialog.AcceptAsync(); else await dialog.DismissAsync(); };
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove session" }).ClickAsync();
+        Assert.Equal(0, deleteRequests);
+        await Assertions.Expect(longSession).ToBeVisibleAsync();
+        acceptDelete = true;
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove session" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Lower A" })).ToBeVisibleAsync();
+        Assert.Equal(1, deleteRequests);
+        Assert.Equal(new[] { "session-two", "session-three" }, sessions.Select(s => s.Id));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Lower A" }).FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Lower A" })).ToBeVisibleAsync();
+    }
+
 }

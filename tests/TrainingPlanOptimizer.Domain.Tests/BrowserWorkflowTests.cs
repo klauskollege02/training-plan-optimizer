@@ -366,4 +366,101 @@ public sealed class BrowserWorkflowTests
         Assert.Contains("schemaVersion", lastRestoreBody);
         Assert.Equal("", await key.InputValueAsync());
     }
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task Session_navigation_handles_long_names_and_confirms_removal_on_mobile()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("APP_BASE_URL")
+            ?? throw new InvalidOperationException("APP_BASE_URL must point to the isolated test application.");
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        var page = await browser.NewPageAsync(new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = 390, Height = 844 } });
+        var sessions = new List<(string Id, string Name)> { ("session-one", "Upper body — long name that should remain reachable"), ("session-two", "Lower A"), ("session-three", "Full body") };
+        var deleteRequests = 0;
+        await page.RouteAsync("**/api/workspace", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200, ContentType = "application/json",
+            Body = System.Text.Json.JsonSerializer.Serialize(new { id = "single-plan", name = "My training plan", sessions = sessions.Select(s => new { id = s.Id, name = s.Name, exercises = Array.Empty<object>() }) })
+        }));
+        await page.RouteAsync("**/api/catalog", route => route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = """{"exercises":[]}""" }));
+        await page.RouteAsync("**/api/plans/single-plan/sessions/*/coverage", route => route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = """{"sessionId":"session-one","sessionName":"Session","muscles":[],"unmappedExerciseIds":[]}""" }));
+        await page.RouteAsync("**/api/plans/single-plan/sessions/*/recommendations", route => route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = """{"sessionId":"session-one","sessionName":"Session","recommendations":[]}""" }));
+        await page.RouteAsync("**/api/plans/single-plan/sessions", async route =>
+        {
+            if (route.Request.Method != "POST") { await route.ContinueAsync(); return; }
+            using var body = System.Text.Json.JsonDocument.Parse(route.Request.PostData!);
+            var name = body.RootElement.GetProperty("name").GetString()!;
+            sessions.Add(("session-new", name));
+            await route.FulfillAsync(new RouteFulfillOptions
+            {
+                Status = 201, ContentType = "application/json",
+                Body = System.Text.Json.JsonSerializer.Serialize(new { id = "session-new", name, exercises = Array.Empty<object>() })
+            });
+        });
+        await page.RouteAsync("**/api/plans/single-plan/sessions/*", async route =>
+        {
+            if (route.Request.Url.EndsWith("/coverage", StringComparison.Ordinal))
+            {
+                await route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = """{"sessionId":"session","sessionName":"Session","muscles":[],"unmappedExerciseIds":[]}""" });
+                return;
+            }
+            if (route.Request.Url.EndsWith("/recommendations", StringComparison.Ordinal))
+            {
+                await route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = """{"sessionId":"session","sessionName":"Session","recommendations":[]}""" });
+                return;
+            }
+            var id = route.Request.Url.Split('/').Last();
+            if (route.Request.Method == "DELETE")
+            {
+                deleteRequests++;
+                sessions.RemoveAll(s => s.Id == id);
+                await route.FulfillAsync(new RouteFulfillOptions { Status = 204, Body = "" });
+                return;
+            }
+            if (route.Request.Method == "PUT")
+            {
+                using var body = System.Text.Json.JsonDocument.Parse(route.Request.PostData!);
+                var name = body.RootElement.GetProperty("name").GetString()!;
+                var index = sessions.FindIndex(s => s.Id == id);
+                sessions[index] = (id, name);
+                await route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = System.Text.Json.JsonSerializer.Serialize(new { id, name }) });
+                return;
+            }
+            await route.ContinueAsync();
+        });
+        await page.GotoAsync(baseUrl);
+        var nav = page.GetByRole(AriaRole.Navigation, new() { Name = "Training sessions" });
+        var longSession = nav.GetByRole(AriaRole.Button, new() { Name = sessions[0].Name });
+        await Assertions.Expect(longSession).ToBeVisibleAsync();
+        Assert.Equal("page", await longSession.GetAttributeAsync("aria-current"));
+        Assert.True(await nav.EvaluateAsync<bool>("el => el.scrollWidth > el.clientWidth"));
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth"));
+
+        // Create and rename a session; the updated label and order survive workspace reloads.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add session" }).ClickAsync();
+        await page.GetByPlaceholder("Name").FillAsync("New session");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "New session" })).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Rename session" }).ClickAsync();
+        await page.GetByPlaceholder("Name").FillAsync("Renamed session");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Renamed session" })).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = sessions[0].Name }).ClickAsync();
+
+        var acceptDelete = false;
+        page.Dialog += async (_, dialog) => { if (acceptDelete) await dialog.AcceptAsync(); else await dialog.DismissAsync(); };
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove session" }).ClickAsync();
+        Assert.Equal(0, deleteRequests);
+        await Assertions.Expect(longSession).ToBeVisibleAsync();
+        acceptDelete = true;
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove session" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Lower A" })).ToBeVisibleAsync();
+        Assert.Equal(1, deleteRequests);
+        Assert.Equal(new[] { "session-two", "session-three", "session-new" }, sessions.Select(s => s.Id));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Lower A" }).FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Lower A" })).ToBeVisibleAsync();
+    }
+
 }

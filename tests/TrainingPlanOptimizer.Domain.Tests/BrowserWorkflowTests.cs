@@ -400,6 +400,16 @@ public sealed class BrowserWorkflowTests
         });
         await page.RouteAsync("**/api/plans/single-plan/sessions/*", async route =>
         {
+            if (route.Request.Url.EndsWith("/coverage", StringComparison.Ordinal))
+            {
+                await route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = """{"sessionId":"session","sessionName":"Session","muscles":[],"unmappedExerciseIds":[]}""" });
+                return;
+            }
+            if (route.Request.Url.EndsWith("/recommendations", StringComparison.Ordinal))
+            {
+                await route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = """{"sessionId":"session","sessionName":"Session","recommendations":[]}""" });
+                return;
+            }
             var id = route.Request.Url.Split('/').Last();
             if (route.Request.Method == "DELETE")
             {
